@@ -1,0 +1,10 @@
+<a href="/appointments/{{ a.id }}"
+   class="block px-2 py-1 mb-1 rounded text-xs leading-tight
+          {% if a.status == 'scheduled' %}bg-blue-50 text-blue-800
+          {% elif a.status == 'in_progress' %}bg-orange-50 text-orange-800
+          {% elif a.status == 'completed' %}bg-green-50 text-green-800
+          {% else %}bg-gray-100 text-gray-500 line-through{% endif %}
+          hover:opacity-80">
+  <div class="font-semibold">{{ a.start_datetime.strftime('%H:%M') }}–{{ a.end_datetime.strftime('%H:%M') }}</div>
+  <div class="truncate">#{{ a.client_id }} · #{{ a.service_id }}</div>
+</a>

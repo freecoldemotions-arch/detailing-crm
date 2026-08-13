@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<title>Detail.OS — Мониторинг Заказов</title>
+<meta name="viewport" content="width=1440" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:        #121212;
+    --bg-2:      #1A1A1A;     /* sidebar */
+    --panel:     #202020;     /* widgets, table */
+    --panel-2:   #1c1c1c;     /* table-head, hover row bg */
+    --line:      #262626;     /* subtle separators inside dark */
+    --line-2:    #333333;     /* widget borders */
+    --aux:       #2A2A2A;     /* auxiliary surface (chips, dots) */
+
+    --text:      #E0E0E0;
+    --text-2:    #888888;
+    --text-3:    #5a5a5a;
+
+    --neon:      #BF00FF;
+    --neon-2:    #9D00FF;
+    --neon-soft: rgba(191,0,255,.14);
+    --neon-line: rgba(191,0,255,.55);
+
+    --ok:        #7cf0a4;
+    --warn:      #f5c451;
+    --danger:    #ff6a6a;
+
+    --r-sm: 6px;
+    --r-md: 8px;
+    --r-lg: 10px;
+
+    --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--font-ui);font-size:13.5px;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(1100px 600px at 78% -10%, rgba(157,0,255,.08), transparent 60%),
+      radial-gradient(900px 500px at -5% 110%, rgba(191,0,255,.05), transparent 55%),
+      var(--bg);
+  }
+  ::selection{background:rgba(191,0,255,.35);color:#fff}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:#2a2a2a;border-radius:99px;border:2px solid var(--bg)}
+  ::-webkit-scrollbar-thumb:hover{background:#3a3a3a}
+
+  /* ---------- App shell ---------- */
+  .app{
+    display:grid;
+    grid-template-columns:240px 1fr;
+    min-height:100vh;
+    min-width:1280px;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    background:var(--bg-2);
+    border-right:1px solid var(--line);
+    padding:22px 16px 22px;
+    display:flex;flex-direction:column;gap:6px;
+    position:sticky;top:0;height:100vh;
+    overflow:auto;
+  }
+  .brand{
+    display:flex;align-items:center;gap:12px;
+    padding:4px 8px 18px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:14px;
+  }
+  .brand .mark{
+    width:34px;height:34px;border-radius:9px;flex:none;
+    background:linear-gradient(135deg, #BF00FF 0%, #6E00C2 100%);
+    box-shadow:0 0 0 1px rgba(191,0,255,.35), 0 0 18px rgba(191,0,255,.45);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .brand .mark svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .brand .nm{font-weight:600;font-size:14.5px;letter-spacing:.2px}
+  .brand .nm em{font-style:normal;color:var(--text-2);font-weight:400}
+  .brand .nm small{display:block;font-family:var(--font-mono);font-size:10px;color:var(--text-3);letter-spacing:.16em;margin-top:2px;text-transform:uppercase}
+
+  .side-grp{
+    font-size:10px;letter-spacing:.18em;color:var(--text-3);
+    text-transform:uppercase;padding:14px 12px 8px;
+  }
+  .nav-i{
+    display:flex;align-items:center;gap:12px;
+    padding:9px 12px;border-radius:var(--r-md);
+    color:var(--text-2);font-size:13.5px;
+    cursor:pointer;position:relative;
+    transition:color .2s ease, background .2s ease;
+    user-select:none;
+  }
+  .nav-i svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:filter .2s, stroke .2s}
+  .nav-i .badge{
+    margin-left:auto;font-family:var(--font-mono);font-size:10px;
+    padding:1px 6px;border-radius:99px;background:var(--aux);color:var(--text-2);
+  }
+  .nav-i:hover{color:var(--text);background:rgba(255,255,255,.025)}
+  .nav-i:hover svg{filter:drop-shadow(0 0 4px rgba(191,0,255,.35))}
+  .nav-i.active{color:var(--neon)}
+  .nav-i.active svg{stroke:var(--neon);filter:drop-shadow(0 0 6px rgba(191,0,255,.6))}
+  .nav-i.active::before{
+    content:"";position:absolute;left:-16px;top:8px;bottom:8px;width:2px;
+    background:var(--neon);border-radius:0 2px 2px 0;
+    box-shadow:0 0 8px var(--neon), 0 0 16px rgba(191,0,255,.6);
+  }
+  .nav-i.active .badge{background:rgba(191,0,255,.16);color:var(--neon)}
+
+  .side-foot{
+    margin-top:auto;padding-top:14px;border-top:1px solid var(--line);
+    display:flex;align-items:center;gap:10px;
+  }
+  .side-foot .av{
+    width:34px;height:34px;border-radius:50%;
+    background:#262626;border:1px solid var(--line-2);
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;color:var(--text-2);font-weight:600;
+  }
+  .side-foot .who{flex:1;min-width:0}
+  .side-foot .who .n{font-size:12.5px;color:var(--text);font-weight:500}
+  .side-foot .who .r{font-size:10.5px;color:var(--text-3);font-family:var(--font-mono);letter-spacing:.08em}
+  .side-foot .out{
+    width:30px;height:30px;border-radius:6px;border:1px solid var(--line);
+    background:transparent;color:var(--text-2);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:color .2s, border-color .2s;
+  }
+  .side-foot .out:hover{color:var(--neon);border-color:var(--neon-line)}
+  .side-foot .out svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ---------- Main ---------- */
+  .main{
+    padding:22px 28px 40px;
+    display:flex;flex-direction:column;gap:20px;
+    min-width:0;
+  }
+
+  /* ---------- Topbar ---------- */
+  .topbar{
+    display:flex;align-items:center;gap:14px;
+  }
+  .topbar .title{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .topbar h1{
+    margin:0;font-weight:600;font-size:22px;letter-spacing:.1px;color:var(--text);
+  }
+  .topbar h1 .accent{color:var(--neon);text-shadow:0 0 14px rgba(191,0,255,.45)}
+  .topbar .sub{
+    font-size:12px;color:var(--text-2);
+    display:flex;align-items:center;gap:10px;
+  }
+  .topbar .sub .dotsep{width:3px;height:3px;border-radius:50%;background:var(--text-3)}
+  .topbar .sub .live{
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--neon);
+  }
+  .topbar .sub .live .pulse{
+    width:7px;height:7px;border-radius:50%;background:var(--neon);
+    box-shadow:0 0 6px var(--neon), 0 0 12px rgba(191,0,255,.7);
+    animation:pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.85)}}
+
+  .search{
+    margin-left:18px;flex:1;max-width:380px;
+    display:flex;align-items:center;gap:10px;
+    background:var(--panel);border:1px solid var(--line-2);
+    border-radius:var(--r-md);padding:9px 12px;color:var(--text-2);
+    transition:border-color .2s, box-shadow .2s;
+  }
+  .search:focus-within{border-color:var(--neon-line);box-shadow:0 0 0 1px rgba(191,0,255,.18), 0 0 16px rgba(191,0,255,.18)}
+  .search svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .search input{all:unset;flex:1;color:var(--text);font-size:13px}
+  .search input::placeholder{color:var(--text-3)}
+  .search .kbd{
+    font-family:var(--font-mono);font-size:10.5px;color:var(--text-3);
+    border:1px solid var(--line);border-radius:4px;padding:1px 6px;
+  }
+
+  .icbtn{
+    width:38px;height:38px;border-radius:var(--r-md);
+    background:var(--panel);border:1px solid var(--line-2);
+    color:var(--text-2);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    position:relative;transition:color .2s, border-color .2s, box-shadow .2s;
+  }
+  .icbtn:hover{color:var(--text);border-color:#3f3f3f}
+  .icbtn:hover svg{filter:drop-shadow(0 0 5px rgba(191,0,255,.4))}
+  .icbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .icbtn .dot{
+    position:absolute;top:8px;right:8px;width:6px;height:6px;border-radius:50%;
+    background:var(--neon);box-shadow:0 0 6px var(--neon);
+  }
+
+  .cta{
+    border:0;cursor:pointer;
+    background:linear-gradient(180deg, #BF00FF 0%, #9D00FF 100%);
+    color:#fff;font-weight:600;font-size:13px;letter-spacing:.2px;
+    padding:10px 18px;border-radius:var(--r-md);
+    display:inline-flex;align-items:center;gap:9px;
+    box-shadow:
+      0 0 0 1px rgba(191,0,255,.35),
+      0 0 18px rgba(191,0,255,.40),
+      0 8px 22px rgba(110,0,194,.35);
+    transition:transform .15s ease, box-shadow .2s ease;
+  }
+  .cta:hover{
+    transform:translateY(-1px);
+    box-shadow:
+      0 0 0 1px rgba(191,0,255,.55),
+      0 0 26px rgba(191,0,255,.65),
+      0 10px 28px rgba(110,0,194,.45);
+  }
+  .cta:active{transform:translateY(0)}
+  .cta svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  .av{
+    width:38px;height:38px;border-radius:50%;
+    background:#262626;border:1px solid var(--line-2);
+    display:flex;align-items:center;justify-content:center;
+    font-size:11.5px;color:var(--text-2);font-weight:600;
+    cursor:pointer;
+  }
+
+  /* ---------- KPI widgets ---------- */
+  .kpis{
+    display:grid;grid-template-columns: 1fr 1.25fr 1.25fr;gap:16px;
+  }
+  .w{
+    background:var(--panel);
+    border:1px solid var(--line-2);
+    border-radius:var(--r-lg);
+    padding:18px 20px;
+    transition:border-color .25s ease, box-shadow .25s ease, transform .25s ease;
+    position:relative;overflow:hidden;
+  }
+  .w::after{ /* whisper of gradient on hover */
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(420px 200px at 100% 0%, rgba(191,0,255,.06), transparent 60%);
+    opacity:0;transition:opacity .3s ease;
+  }
+  .w:hover{
+    border-color:rgba(191,0,255,.45);
+    box-shadow:0 0 0 1px rgba(191,0,255,.18), 0 12px 36px rgba(110,0,194,.18);
+  }
+  .w:hover::after{opacity:1}
+  .w .head{
+    display:flex;align-items:center;justify-content:space-between;
+    color:var(--text-2);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;
+    margin-bottom:14px;
+  }
+  .w .head .ico{
+    width:28px;height:28px;border-radius:8px;background:var(--aux);
+    display:flex;align-items:center;justify-content:center;color:var(--text-2);
+    transition:color .2s, background .2s;
+  }
+  .w:hover .head .ico{color:var(--neon);background:rgba(191,0,255,.10)}
+  .w .head .ico svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+  .w .big{
+    font-family:var(--font-ui);font-weight:600;font-size:34px;letter-spacing:.4px;
+    line-height:1;color:var(--text);
+  }
+  .w .big .div{color:var(--text-3);font-weight:400}
+  .w .big .cur{color:var(--text-2);font-size:22px;font-weight:500;margin-left:4px}
+  .w .delta{font-size:11.5px;color:var(--text-2);margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .w .delta b{font-weight:600}
+  .w .delta .up{color:var(--ok)}
+  .w .delta .dn{color:var(--danger)}
+
+  /* boxes occupancy */
+  .boxgrid{
+    display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:14px;
+  }
+  .boxgrid .b{
+    height:30px;border-radius:5px;background:var(--aux);
+    position:relative;display:flex;align-items:flex-end;justify-content:center;
+    padding-bottom:5px;font-family:var(--font-mono);font-size:9px;color:var(--text-3);letter-spacing:.1em;
+  }
+  .boxgrid .b.on{
+    background:linear-gradient(180deg, rgba(191,0,255,.28) 0%, rgba(191,0,255,.12) 100%);
+    box-shadow:inset 0 0 0 1px rgba(191,0,255,.45), 0 0 10px rgba(191,0,255,.18);
+    color:var(--neon);
+  }
+  .boxgrid .b.maint{
+    background:repeating-linear-gradient(135deg, #232323 0 6px, #1d1d1d 6px 12px);
+    color:var(--text-3);
+  }
+  .boxgrid .b .cap{position:absolute;top:5px;left:6px;font-family:var(--font-mono);font-size:9px;color:var(--text-3);letter-spacing:.08em}
+  .boxgrid .b.on .cap{color:rgba(191,0,255,.85)}
+
+  .legend-row{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-top:10px;font-size:11px;color:var(--text-2);
+  }
+  .legend-row .kk{display:inline-flex;align-items:center;gap:6px}
+  .legend-row .kk .sw{width:9px;height:9px;border-radius:2px;background:var(--aux)}
+  .legend-row .kk .sw.on{background:var(--neon);box-shadow:0 0 6px rgba(191,0,255,.5)}
+  .legend-row .kk .sw.maint{background:repeating-linear-gradient(135deg,#2a2a2a 0 4px,#1c1c1c 4px 8px)}
+
+  /* sparkline */
+  .spark{margin-top:10px}
+  .spark svg{width:100%;height:64px;display:block}
+
+  /* nearest list */
+  .alist{display:flex;flex-direction:column;gap:0;margin-top:2px}
+  .alist .it{
+    display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:12px;
+    padding:9px 0;border-top:1px solid var(--line);
+  }
+  .alist .it:first-child{border-top:0;padding-top:2px}
+  .alist .t{font-family:var(--font-mono);font-size:11.5px;color:var(--neon);letter-spacing:.04em}
+  .alist .nm{font-size:13px;color:var(--text);font-weight:500;display:flex;flex-direction:column;gap:2px;min-width:0}
+  .alist .nm small{font-size:10.5px;color:var(--text-2);font-weight:400}
+  .alist .pill{
+    font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;color:var(--text-2);
+    padding:3px 8px;border:1px solid var(--line-2);border-radius:99px;
+  }
+
+  /* ---------- Tabs ---------- */
+  .tabs{
+    display:flex;align-items:center;gap:0;
+    border-bottom:1px solid var(--line);
+    position:relative;
+  }
+  .tab{
+    padding:12px 18px;font-size:13px;color:var(--text-2);
+    cursor:pointer;position:relative;display:inline-flex;align-items:center;gap:9px;
+    transition:color .2s ease;
+    border-right:1px solid var(--line);
+  }
+  .tab:first-child{border-left:1px solid var(--line)}
+  .tab .c{
+    font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;
+    padding:1px 7px;border-radius:99px;background:var(--aux);color:var(--text-2);
+  }
+  .tab:hover{color:var(--text)}
+  .tab.on{color:var(--neon);font-weight:500}
+  .tab.on .c{background:rgba(191,0,255,.16);color:var(--neon)}
+  .tab.on::after{
+    content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;
+    background:var(--neon);border-radius:2px 2px 0 0;
+    box-shadow:0 0 10px var(--neon), 0 0 18px rgba(191,0,255,.6);
+  }
+  .tabs .tools{margin-left:auto;display:flex;gap:8px;padding:6px 0}
+  .seg{
+    display:inline-flex;background:var(--panel);border:1px solid var(--line-2);
+    border-radius:var(--r-md);overflow:hidden;
+  }
+  .seg button{
+    all:unset;cursor:pointer;padding:7px 12px;font-size:12px;color:var(--text-2);
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .seg button + button{border-left:1px solid var(--line)}
+  .seg button.on{color:var(--neon);background:rgba(191,0,255,.08)}
+  .seg button svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ---------- Orders table ---------- */
+  .table{
+    background:var(--panel);
+    border:1px solid var(--line-2);
+    border-radius:var(--r-lg);
+    overflow:hidden;
+  }
+  .thead, .trow{
+    display:grid;
+    grid-template-columns: 110px 1.4fr 1.7fr 1.3fr 170px 130px 44px;
+    gap:16px;align-items:center;
+    padding:13px 20px;
+  }
+  .thead{
+    font-family:var(--font-mono);
+    font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-2);
+    border-bottom:1px solid var(--line);background:var(--panel-2);
+  }
+  .thead .right{text-align:right}
+  .thead .sortable{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+  .thead .sortable.on{color:var(--neon)}
+  .thead .sortable svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  .trow{
+    border-top:1px solid var(--line);
+    font-size:13px;color:var(--text);
+    transition:background .2s ease, box-shadow .2s ease;
+    position:relative;cursor:pointer;
+  }
+  .trow:first-of-type{border-top:0}
+  .trow .id{font-family:var(--font-mono);color:var(--text-2);font-size:12px;letter-spacing:.04em}
+  .trow .cli{display:flex;align-items:center;gap:11px;min-width:0}
+  .trow .cli .av2{
+    width:30px;height:30px;border-radius:50%;flex:none;
+    background:linear-gradient(135deg,#2c2c2c,#1f1f1f);
+    border:1px solid var(--line-2);
+    font-size:11px;color:var(--text-2);font-weight:600;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .trow .cli .nm{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .trow .cli .nm b{font-weight:500;color:var(--text);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .trow .cli .nm small{font-size:10.5px;color:var(--text-3);font-family:var(--font-mono);letter-spacing:.05em}
+  .trow .car2{display:flex;align-items:center;gap:10px;color:var(--text);min-width:0}
+  .trow .car2 .b{
+    font-family:var(--font-mono);font-size:10px;color:var(--text-2);
+    padding:3px 7px;border:1px solid var(--line-2);border-radius:5px;background:var(--aux);
+    letter-spacing:.06em;flex:none;
+  }
+  .trow .car2 span.txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .trow .svc{color:var(--text);display:flex;flex-direction:column;gap:2px}
+  .trow .svc small{font-size:10.5px;color:var(--text-3)}
+  .st{display:inline-flex;align-items:center;gap:9px;font-size:12px}
+  .st .d{width:8px;height:8px;border-radius:50%;background:#444;flex:none}
+  .st.work .d{background:var(--neon);box-shadow:0 0 6px var(--neon), 0 0 12px rgba(191,0,255,.55)}
+  .st.work{color:var(--neon)}
+  .st.wait .d{background:var(--warn);box-shadow:0 0 6px rgba(245,196,81,.55)}
+  .st.wait{color:var(--warn)}
+  .st.done .d{background:var(--ok);box-shadow:0 0 6px rgba(124,240,164,.5)}
+  .st.done{color:var(--ok)}
+  .st.late .d{background:var(--danger);box-shadow:0 0 6px rgba(255,106,106,.6)}
+  .st.late{color:var(--danger)}
+
+  .sum2{
+    font-family:var(--font-mono);font-size:13.5px;color:var(--text);text-align:right;
+    letter-spacing:.02em;font-weight:500;
+  }
+  .sum2 small{display:block;font-size:10px;color:var(--text-3);font-weight:400;letter-spacing:.06em;margin-top:2px}
+  .more2{
+    width:30px;height:30px;border:1px solid var(--line);border-radius:7px;
+    display:flex;align-items:center;justify-content:center;
+    color:var(--text-2);transition:border-color .2s, color .2s, box-shadow .2s;
+    margin-left:auto;
+  }
+  .more2 svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  .trow:hover{background:#181818}
+  .trow:hover::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:2px;
+    background:var(--neon);
+    box-shadow:0 0 8px var(--neon), 0 0 14px rgba(191,0,255,.55);
+  }
+  .trow:hover .more2{border-color:var(--neon-line);color:var(--neon);box-shadow:0 0 10px rgba(191,0,255,.35)}
+  .trow:hover .cli .av2{border-color:var(--neon-line)}
+
+  .tfoot{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 20px;border-top:1px solid var(--line);background:var(--panel-2);
+    font-size:12px;color:var(--text-2);
+  }
+  .tfoot .pager{display:flex;gap:6px}
+  .tfoot .pager button{
+    all:unset;cursor:pointer;width:28px;height:28px;border-radius:6px;border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;color:var(--text-2);font-family:var(--font-mono);font-size:11px;
+  }
+  .tfoot .pager button.on{background:rgba(191,0,255,.12);border-color:var(--neon-line);color:var(--neon)}
+  .tfoot .pager button:hover:not(.on){color:var(--text);border-color:#3a3a3a}
+
+  /* small responsive nudge for narrow desktops */
+  @media (max-width:1380px){
+    .kpis{grid-template-columns:1fr 1.1fr 1.1fr}
+    .thead, .trow{grid-template-columns: 100px 1.3fr 1.6fr 1.2fr 160px 120px 40px}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============= SIDEBAR ============= -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">
+        <svg viewBox="0 0 24 24"><path d="M4 17l4-9h8l4 9"/><path d="M4 17h16"/><circle cx="8" cy="17" r="1.4"/><circle cx="16" cy="17" r="1.4"/></svg>
+      </div>
+      <div class="nm">Detail<em>.OS</em><small>studio · цех 02</small></div>
+    </div>
+
+    <div class="side-grp">Studio</div>
+
+    <div class="nav-i active">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      Мониторинг
+    </div>
+    <div class="nav-i">
+      <svg viewBox="0 0 24 24"><path d="M9 4h9a2 2 0 012 2v14l-3-2-3 2-3-2-3 2V6a2 2 0 012-2z"/><path d="M9 9h6M9 13h4"/></svg>
+      Заказы<span class="badge">19</span>
+    </div>
+    <div class="nav-i">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+      Клиенты
+    </div>
+    <div class="nav-i">
+      <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M9 6V3m6 3V3"/></svg>
+      Расписание
+    </div>
+    <div class="nav-i">
+      <svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5-9 5-9-5z"/><path d="M3 14l9 5 9-5M3 11l9 5 9-5"/></svg>
+      Боксы
+    </div>
+
+    <div class="side-grp">Operations</div>
+
+    <div class="nav-i">
+      <svg viewBox="0 0 24 24"><path d="M5 7h14l-1.5 13H6.5L5 7z"/><path d="M9 7V5a3 3 0 016 0v2"/></svg>
+      Склад<span class="badge">3</span>
+    </div>
+    <div class="nav-i">
+      <svg viewBox="0 0 24 24"><path d="M4 19V5m4 14v-9m4 9V8m4 11v-6m4 6v-9"/></svg>
+      Финансы
+    </div>
+    <div class="nav-i">
+      <svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9"/><path d="M14 6h7v7"/></svg>
+      Отчёты
+    </div>
+
+    <div class="side-grp">Account</div>
+
+    <div class="nav-i">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06A2 2 0 113.37 16.96l.06-.06A1.65 1.65 0 003.76 15a1.65 1.65 0 00-1.51-1H2a2 2 0 110-4h.09A1.65 1.65 0 003.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06A2 2 0 116.04 4.29l.06.06A1.65 1.65 0 008 4.69 1.65 1.65 0 009 3.18V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0020.31 9c.21.5.69.84 1.23.84H22a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Настройки
+    </div>
+
+    <div class="side-foot">
+      <div class="av">РГ</div>
+      <div class="who">
+        <div class="n">Роман Гнатюк</div>
+        <div class="r">ADMIN · A-SHIFT</div>
+      </div>
+      <button class="out" title="Выйти">
+        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============= MAIN ============= -->
+  <main class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="title">
+        <h1>Мониторинг <span class="accent">Заказов</span></h1>
+        <div class="sub">
+          <span>Понедельник, 04 мая 2026</span>
+          <span class="dotsep"></span>
+          <span>Смена А · 09:00 — 21:00</span>
+          <span class="dotsep"></span>
+          <span class="live"><span class="pulse"></span>Live · 12 сек назад</span>
+        </div>
+      </div>
+
+      <div class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input placeholder="Поиск по ID, клиенту, авто, услуге…" />
+        <span class="kbd">⌘K</span>
+      </div>
+
+      <button class="icbtn" title="Фильтры">
+        <svg viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4"/></svg>
+      </button>
+      <button class="icbtn" title="Уведомления">
+        <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1112 0c0 7 3 7 3 9H3c0-2 3-2 3-9z"/><path d="M10 21a2 2 0 004 0"/></svg>
+        <span class="dot"></span>
+      </button>
+      <button class="cta">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        Добавить заказ
+      </button>
+      <div class="av" title="Профиль">РГ</div>
+    </div>
+
+    <!-- KPI WIDGETS -->
+    <div class="kpis">
+
+      <!-- Boxes -->
+      <div class="w">
+        <div class="head">
+          <span>Боксы в работе</span>
+          <span class="ico">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          </span>
+        </div>
+        <div class="big">4<span class="div"> / 6</span></div>
+        <div class="delta"><b class="up">▲ 67%</b> загрузка · ср. цикл <b>3.4 ч</b></div>
+        <div class="boxgrid">
+          <div class="b on"><span class="cap">№1</span></div>
+          <div class="b on"><span class="cap">№2</span></div>
+          <div class="b"><span class="cap">№3</span></div>
+          <div class="b on"><span class="cap">№4</span></div>
+          <div class="b on"><span class="cap">№5</span></div>
+          <div class="b maint"><span class="cap">№6</span></div>
+        </div>
+        <div class="legend-row">
+          <span class="kk"><span class="sw on"></span>занят (4)</span>
+          <span class="kk"><span class="sw"></span>свободен (1)</span>
+          <span class="kk"><span class="sw maint"></span>ТО (1)</span>
+        </div>
+      </div>
+
+      <!-- Revenue with sparkline -->
+      <div class="w">
+        <div class="head">
+          <span>Выручка за день</span>
+          <span class="ico">
+            <svg viewBox="0 0 24 24"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 000 7H14a3.5 3.5 0 010 7H6"/></svg>
+          </span>
+        </div>
+        <div class="big">186 400<span class="cur">₽</span></div>
+        <div class="delta"><b class="up">▲ +12.4%</b> к сред. за неделю · цель <b>220 000 ₽</b> · 84% выполнено</div>
+        <div class="spark">
+          <svg viewBox="0 0 360 64" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="grevA" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#BF00FF" stop-opacity=".55"/>
+                <stop offset="100%" stop-color="#BF00FF" stop-opacity="0"/>
+              </linearGradient>
+              <filter id="glowA" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="2.2"/>
+              </filter>
+              <filter id="dotglow" x="-60%" y="-60%" width="220%" height="220%">
+                <feGaussianBlur stdDeviation="2"/>
+              </filter>
+            </defs>
+            <!-- baseline ticks -->
+            <line x1="0"  y1="56" x2="360" y2="56" stroke="#262626" stroke-dasharray="2 4"/>
+            <!-- area -->
+            <path d="M0 50 L36 46 L72 49 L108 38 L144 42 L180 28 L216 31 L252 20 L288 24 L324 14 L360 10 L360 64 L0 64 Z"
+                  fill="url(#grevA)"/>
+            <!-- glow stroke -->
+            <path d="M0 50 L36 46 L72 49 L108 38 L144 42 L180 28 L216 31 L252 20 L288 24 L324 14 L360 10"
+                  fill="none" stroke="#BF00FF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
+                  filter="url(#glowA)" opacity=".7"/>
+            <!-- crisp stroke -->
+            <path d="M0 50 L36 46 L72 49 L108 38 L144 42 L180 28 L216 31 L252 20 L288 24 L324 14 L360 10"
+                  fill="none" stroke="#D43BFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- glowing data points -->
+            <g>
+              <circle cx="36" cy="46" r="2" fill="#BF00FF"/>
+              <circle cx="108" cy="38" r="2" fill="#BF00FF"/>
+              <circle cx="180" cy="28" r="2" fill="#BF00FF"/>
+              <circle cx="252" cy="20" r="2" fill="#BF00FF"/>
+              <circle cx="324" cy="14" r="2" fill="#BF00FF"/>
+            </g>
+            <!-- end dot with glow halo -->
+            <circle cx="360" cy="10" r="8" fill="#BF00FF" opacity=".25" filter="url(#dotglow)"/>
+            <circle cx="360" cy="10" r="4" fill="#BF00FF" opacity=".7"/>
+            <circle cx="360" cy="10" r="2.4" fill="#fff"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Nearest appointments -->
+      <div class="w">
+        <div class="head">
+          <span>Ближайшие записи</span>
+          <span class="ico">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+          </span>
+        </div>
+        <div class="alist">
+          <div class="it">
+            <span class="t">14:30</span>
+            <span class="nm">Игорь Петров<small>Mercedes-Benz G-Class · бокс №1</small></span>
+            <span class="pill">Керамика</span>
+          </div>
+          <div class="it">
+            <span class="t">15:00</span>
+            <span class="nm">Артём Климов<small>Porsche Cayenne · бокс №2</small></span>
+            <span class="pill">Полировка</span>
+          </div>
+          <div class="it">
+            <span class="t">16:15</span>
+            <span class="nm">Денис Орлов<small>BMW M5 Competition · бокс №4</small></span>
+            <span class="pill">Бронеплёнка</span>
+          </div>
+          <div class="it">
+            <span class="t">17:30</span>
+            <span class="nm">Кирилл Зайцев<small>Mercedes-Benz GLE 53 · ожидает бокс</small></span>
+            <span class="pill">Керамика</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <div class="tab on">В работе <span class="c">04</span></div>
+      <div class="tab">Ожидание <span class="c">03</span></div>
+      <div class="tab">Завершено <span class="c">12</span></div>
+      <div class="tools">
+        <div class="seg">
+          <button class="on"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Таблица</button>
+          <button><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Карточки</button>
+        </div>
+        <button class="icbtn" title="Экспорт"><svg viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6"/><path d="M4 20h16"/></svg></button>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table">
+      <div class="thead">
+        <div><span class="sortable on">ID <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></div>
+        <div>Клиент</div>
+        <div>Автомобиль</div>
+        <div>Услуга</div>
+        <div>Статус</div>
+        <div class="right">Сумма</div>
+        <div></div>
+      </div>
+
+      <!-- 1 -->
+      <div class="trow">
+        <div class="id">#DT-1042</div>
+        <div class="cli">
+          <div class="av2">ИП</div>
+          <div class="nm"><b>Игорь Петров</b><small>+7 921 ··· 4012</small></div>
+        </div>
+        <div class="car2"><span class="b">MB</span><span class="txt">Mercedes-Benz G-Class</span></div>
+        <div class="svc">Керамика 9H<small>полный кузов · 4 шага</small></div>
+        <div><span class="st work"><span class="d"></span>В боксе №1</span></div>
+        <div class="sum2">85 000 ₽<small>предоплата 100%</small></div>
+        <div><div class="more2"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></div></div>
+      </div>
+
+      <!-- 2 -->
+      <div class="trow">
+        <div class="id">#DT-1041</div>
+        <div class="cli">
+          <div class="av2">АК</div>
+          <div class="nm"><b>Артём Климов</b><small>+7 916 ··· 8829</small></div>
+        </div>
+        <div class="car2"><span class="b">PO</span><span class="txt">Porsche Cayenne Turbo</span></div>
+        <div class="svc">Полировка 2-ст.<small>+ защитное покрытие</small></div>
+        <div><span class="st work"><span class="d"></span>В боксе №2</span></div>
+        <div class="sum2">42 000 ₽<small>оплата при выдаче</small></div>
+        <div><div class="more2"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></div></div>
+      </div>
+
+      <!-- 3 -->
+      <div class="trow">
+        <div class="id">#DT-1040</div>
+        <div class="cli">
+          <div class="av2">ДО</div>
+          <div class="nm"><b>Денис Орлов</b><small>+7 905 ··· 1170</small></div>
+        </div>
+        <div class="car2"><span class="b">BM</span><span class="txt">BMW M5 Competition</span></div>
+        <div class="svc">Бронеплёнка<small>капот + бампер + крылья</small></div>
+        <div><span class="st work"><span class="d"></span>В боксе №4</span></div>
+        <div class="sum2">68 500 ₽<small>предоплата 50%</small></div>
+        <div><div class="more2"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></div></div>
+      </div>
+
+      <!-- 4 -->
+      <div class="trow">
+        <div class="id">#DT-1039</div>
+        <div class="cli">
+          <div class="av2">СМ</div>
+          <div class="nm"><b>Светлана Морозова</b><small>+7 903 ··· 5527</small></div>
+        </div>
+        <div class="car2"><span class="b">AU</span><span class="txt">Audi RS6 Avant</span></div>
+        <div class="svc">Сухая чистка салона<small>полный комплекс</small></div>
+        <div><span class="st wait"><span class="d"></span>Ожидание · 22 мин</span></div>
+        <div class="sum2">14 800 ₽<small>оплата при выдаче</small></div>
+        <div><div class="more2"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></div></div>
+      </div>
+
+      <!-- 5 -->
+      <div class="trow">
+        <div class="id">#DT-1038</div>
+        <div class="cli">
+          <div class="av2">КЗ</div>
+          <div class="nm"><b>Кирилл Зайцев</b><small>+7 925 ··· 3041</small></div>
+        </div>
+        <div class="car2"><span class="b">MB</span><span class="txt">Mercedes-Benz GLE 53</span></div>
+        <div class="svc">Керамика кузов<small>9H · 5 лет гарантия</small></div>
+        <div><span class="st wait"><span class="d"></span>Сегодня 16:15</span></div>
+        <div class="sum2">72 000 ₽<small>предоплата 30%</small></div>
+        <div><div class="more2"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></div></div>
+      </div>
+
+      <!-- 6 -->
+      <div class="trow">
+        <div class="id">#DT-1037</div>
+        <div class="cli">
+          <div class="av2">ПС</div>
+          <div class="nm"><b>Полина Сидорова</b><small>+7 967 ··· 9914</small></div>
+        </div>
+        <div class="car2"><span class="b">PO</span><span class="txt">Porsche Macan GTS</span></div>
+        <div class="svc">Полировка фар<small>2 шт. · восстановление</small></div>
+        <div><span class="st done"><span class="d"></span>Завершено · 13:42</span></div>
+        <div class="sum2">8 500 ₽<small>оплачено</small></div>
+        <div><div class="more2"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></div></div>
+      </div>
+
+      <!-- 7 -->
+      <div class="trow">
+        <div class="id">#DT-1036</div>
+        <div class="cli">
+          <div class="av2">МА</div>
+          <div class="nm"><b>Михаил Антонов</b><small>+7 999 ··· 2278</small></div>
+        </div>
+        <div class="car2"><span class="b">BM</span><span class="txt">BMW X7 xDrive40i</span></div>
+        <div class="svc">Бронеплёнка зеркала<small>2 шт. · матовая</small></div>
+        <div><span class="st done"><span class="d"></span>Завершено · 12:08</span></div>
+        <div class="sum2">11 200 ₽<small>оплачено</small></div>
+        <div><div class="more2"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></div></div>
+      </div>
+
+      <!-- 8 -->
+      <div class="trow">
+        <div class="id">#DT-1035</div>
+        <div class="cli">
+          <div class="av2">ЕШ</div>
+          <div class="nm"><b>Е. Шаповалова</b><small>+7 911 ··· 4760</small></div>
+        </div>
+        <div class="car2"><span class="b">AU</span><span class="txt">Audi Q8 55 TFSI</span></div>
+        <div class="svc">Чистка + полировка<small>комплекс «выходной»</small></div>
+        <div><span class="st late"><span class="d"></span>Просрочено · 12 мин</span></div>
+        <div class="sum2">23 600 ₽<small>оплата при выдаче</small></div>
+        <div><div class="more2"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></div></div>
+      </div>
+
+      <div class="tfoot">
+        <div>Показано <b style="color:var(--text)">8</b> из <b style="color:var(--text)">19</b> · смена А · сегодня</div>
+        <div class="pager">
+          <button>‹</button>
+          <button class="on">1</button>
+          <button>2</button>
+          <button>3</button>
+          <button>›</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  // Tabs interaction
+  document.querySelectorAll('.tabs .tab').forEach(t=>{
+    t.addEventListener('click',()=>{
+      document.querySelectorAll('.tabs .tab').forEach(x=>x.classList.remove('on'));
+      t.classList.add('on');
+    });
+  });
+  // Sidebar interaction
+  document.querySelectorAll('.nav-i').forEach(n=>{
+    n.addEventListener('click',()=>{
+      document.querySelectorAll('.nav-i').forEach(x=>x.classList.remove('active'));
+      n.classList.add('active');
+    });
+  });
+  // Segmented (table/cards)
+  document.querySelectorAll('.seg button').forEach(b=>{
+    b.addEventListener('click',()=>{
+      const sibs = b.parentElement.querySelectorAll('button');
+      sibs.forEach(x=>x.classList.remove('on'));
+      b.classList.add('on');
+    });
+  });
+</script>
+
+</body>
+</html>

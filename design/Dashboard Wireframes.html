@@ -1,0 +1,1092 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<title>CRM Detailing — Wireframe Exploration</title>
+<meta name="viewport" content="width=1440" />
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Architects+Daughter&family=Kalam:wght@400;700&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --paper:#f6f3ec;
+    --paper-2:#efeadc;
+    --ink:#1c1a17;
+    --ink-2:#4a463f;
+    --ink-3:#8a857a;
+    --rule:#1c1a17;
+    --accent:#7a3cff;       /* low-fi accent stand-in for neon purple */
+    --accent-soft:#e9defd;
+    --hand:"Kalam","Architects Daughter",ui-rounded,system-ui,sans-serif;
+    --label:"Caveat",cursive;
+    --mono:"JetBrains Mono",ui-monospace,monospace;
+    --ui:"Inter",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#e9e5da;color:var(--ink);font-family:var(--hand);font-size:15px}
+  body{
+    background:
+      radial-gradient(1200px 600px at 20% 0%, #f0ecdf 0%, transparent 60%),
+      radial-gradient(1200px 600px at 80% 100%, #ece7d6 0%, transparent 55%),
+      #e9e5da;
+    min-height:100vh;
+    padding:36px 28px 80px;
+  }
+  /* page header */
+  .doc-head{max-width:1380px;margin:0 auto 18px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+  .doc-head h1{font-family:var(--hand);font-weight:700;font-size:34px;margin:0 0 4px;letter-spacing:.2px}
+  .doc-head .sub{font-family:var(--label);color:var(--ink-2);font-size:22px;line-height:1}
+  .doc-head .meta{font-family:var(--mono);font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.18em;text-align:right}
+  .doc-head .meta b{display:block;color:var(--ink);font-weight:600;margin-bottom:4px}
+
+  /* tab bar to switch between variants */
+  .tabbar{max-width:1380px;margin:14px auto 22px;display:flex;gap:0;border-bottom:2px solid var(--ink);position:relative}
+  .tabbar button{
+    appearance:none;background:transparent;border:0;
+    font-family:var(--hand);font-size:18px;color:var(--ink-2);
+    padding:12px 18px 14px;cursor:pointer;position:relative;
+    border:2px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;
+    transform:translateY(2px);
+  }
+  .tabbar button .num{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-right:8px;letter-spacing:.1em}
+  .tabbar button:hover{color:var(--ink)}
+  .tabbar button.active{
+    color:var(--ink);background:var(--paper);
+    border-color:var(--ink);
+  }
+  .tabbar button.active .num{color:var(--accent)}
+  .tabbar .legend{margin-left:auto;align-self:center;font-family:var(--label);font-size:18px;color:var(--ink-2);padding-bottom:8px}
+
+  /* sketch sheet */
+  .sheet{
+    max-width:1380px;margin:0 auto;
+    background:var(--paper);
+    border:2px solid var(--ink);
+    border-radius:14px;
+    padding:22px;
+    position:relative;
+    box-shadow:6px 8px 0 rgba(28,26,23,.08);
+  }
+  .sheet::before{
+    content:"";position:absolute;inset:8px;border:1px dashed rgba(28,26,23,.18);border-radius:10px;pointer-events:none;
+  }
+  .sheet-title{
+    display:flex;align-items:baseline;gap:14px;margin-bottom:14px;
+  }
+  .sheet-title .stamp{
+    font-family:var(--mono);font-size:11px;letter-spacing:.18em;
+    border:1.5px solid var(--ink);padding:4px 8px;border-radius:4px;text-transform:uppercase;
+    background:#fff;
+  }
+  .sheet-title h2{font-family:var(--hand);font-weight:700;font-size:24px;margin:0}
+  .sheet-title .note{font-family:var(--label);font-size:20px;color:var(--ink-2)}
+  .sheet-foot{
+    display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:14px;
+    font-family:var(--label);font-size:18px;color:var(--ink-2);
+  }
+  .sheet-foot b{font-family:var(--hand);font-weight:700;color:var(--ink)}
+  .sheet-foot .pro::before{content:"+ ";color:#3a7a3a;font-weight:700}
+  .sheet-foot .con::before{content:"– ";color:#a13c2a;font-weight:700}
+
+  /* generic wireframe primitives (pen-on-paper feel) */
+  .wf{
+    --line:1.8px;
+    border:var(--line) solid var(--ink);
+    border-radius:6px;
+    background:#fff;
+    position:relative;
+  }
+  .wf.dashed{border-style:dashed}
+  .wf.fill{background:var(--paper-2)}
+  .wf.ink{background:var(--ink);color:var(--paper)}
+  .wf.accent{background:var(--accent-soft)}
+  .wf.ghost{background:transparent}
+
+  .lbl{font-family:var(--label);font-size:18px;color:var(--ink-2);line-height:1}
+  .lbl.sm{font-size:15px}
+  .lbl.xs{font-size:13px}
+  .mono{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+  .scribble{font-family:var(--hand);color:var(--ink)}
+  .scribble.muted{color:var(--ink-3)}
+
+  .row{display:flex;align-items:center;gap:10px}
+  .col{display:flex;flex-direction:column;gap:10px}
+  .grow{flex:1}
+
+  /* dotted ruler ticks at top */
+  .ruler{height:14px;border-bottom:1.5px dashed rgba(28,26,23,.35);display:flex;justify-content:space-between;padding:0 8px;color:var(--ink-3);font-family:var(--mono);font-size:9px;letter-spacing:.1em}
+  .ruler span{transform:translateY(2px)}
+
+  /* hand-drawn arrow */
+  .arrow{position:absolute;font-family:var(--label);color:var(--accent);font-size:20px;display:flex;align-items:center;gap:6px;pointer-events:none}
+  .arrow svg{display:block}
+
+  /* annotation callout */
+  .callout{
+    position:absolute;font-family:var(--label);font-size:17px;color:var(--ink);
+    background:#fffbe6;border:1.5px solid var(--ink);border-radius:6px;padding:4px 8px;
+    box-shadow:2px 2px 0 rgba(28,26,23,.15);
+  }
+  .callout.acc{background:var(--accent-soft);border-color:var(--accent)}
+
+  /* hash-fill helper for "image" / "graph" placeholders */
+  .hash{
+    background:
+      repeating-linear-gradient(135deg, rgba(28,26,23,.12) 0 6px, transparent 6px 12px),
+      #fff;
+  }
+  .dot-grid{
+    background:
+      radial-gradient(rgba(28,26,23,.25) 1px, transparent 1.4px) 0 0/14px 14px,
+      #fff;
+  }
+
+  /* squiggly line for "text" */
+  .scribble-lines{display:flex;flex-direction:column;gap:6px}
+  .scribble-lines i{display:block;height:6px;border-radius:3px;background:repeating-linear-gradient(90deg,rgba(28,26,23,.7) 0 3px,transparent 3px 6px)}
+  .scribble-lines i.s60{width:60%}
+  .scribble-lines i.s40{width:40%}
+  .scribble-lines i.s80{width:80%}
+  .scribble-lines i.s30{width:30%}
+
+  /* ===================== VARIANT SHELL ===================== */
+  .frame{display:grid;grid-template-columns:220px 1fr;gap:16px;min-height:760px}
+
+  /* sidebar (variant-specific tweaks via .v* selectors) */
+  .sidebar{padding:14px 12px;display:flex;flex-direction:column;gap:14px}
+  .sidebar .logo{display:flex;align-items:center;gap:8px;padding:6px 4px 12px;border-bottom:1.5px dashed rgba(28,26,23,.3)}
+  .sidebar .logo .mark{width:26px;height:26px;border:2px solid var(--ink);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px}
+  .sidebar nav{display:flex;flex-direction:column;gap:8px}
+  .nav-i{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;font-family:var(--hand);font-size:16px;color:var(--ink-2);position:relative}
+  .nav-i .ic{width:18px;height:18px;border:1.5px solid currentColor;border-radius:4px;flex:none}
+  .nav-i.active{color:var(--ink);font-weight:700}
+  .nav-i.active::before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:3px;background:var(--accent);border-radius:2px}
+  .nav-i.active .ic{border-color:var(--accent);background:var(--accent-soft)}
+
+  /* topbar */
+  .topbar{display:flex;align-items:center;gap:14px;padding:10px 14px}
+  .topbar h3{font-family:var(--hand);font-weight:700;font-size:22px;margin:0}
+  .topbar .crumbs{font-family:var(--label);color:var(--ink-3);font-size:18px}
+  .search{flex:1;display:flex;align-items:center;gap:8px;border:1.5px solid var(--ink);border-radius:999px;padding:6px 12px;background:#fff}
+  .search .lbl{color:var(--ink-3)}
+  .cta{
+    border:2px solid var(--ink);background:var(--accent);color:#fff;
+    padding:8px 14px;border-radius:8px;font-family:var(--hand);font-weight:700;font-size:16px;
+    display:inline-flex;align-items:center;gap:8px;
+    box-shadow:3px 3px 0 var(--ink);
+  }
+  .ghost-btn{
+    border:1.8px solid var(--ink);background:#fff;color:var(--ink);
+    padding:6px 12px;border-radius:8px;font-family:var(--hand);font-size:15px
+  }
+
+  /* widgets row */
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .kpi{padding:14px;min-height:128px;display:flex;flex-direction:column;gap:8px;position:relative}
+  .kpi .ttl{display:flex;align-items:center;justify-content:space-between}
+  .kpi .ttl .nm{font-family:var(--hand);font-weight:700;font-size:15px}
+  .kpi .ttl .ic{width:22px;height:22px;border:1.5px solid var(--ink);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;background:#fff}
+  .kpi .big{font-family:var(--hand);font-weight:700;font-size:30px;line-height:1}
+  .kpi .delta{font-family:var(--label);font-size:16px;color:var(--ink-2)}
+  .spark{height:46px;border-top:1.5px dashed rgba(28,26,23,.25);position:relative;overflow:hidden}
+  .spark svg{width:100%;height:100%;display:block}
+
+  /* boxes occupancy bar */
+  .boxes{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+  .boxes .b{height:18px;border:1.5px solid var(--ink);border-radius:4px;background:#fff;position:relative}
+  .boxes .b.on{background:var(--accent-soft)}
+  .boxes .b.on::after{content:"";position:absolute;inset:3px;border:1.2px dashed var(--accent);border-radius:2px}
+
+  /* near-appointments stack */
+  .appt{display:flex;flex-direction:column;gap:6px}
+  .appt .a{display:flex;align-items:center;gap:8px;border:1.5px solid var(--ink);border-radius:6px;padding:6px 8px;background:#fff}
+  .appt .a .t{font-family:var(--mono);font-size:11px;color:var(--ink)}
+  .appt .a .nm{font-family:var(--hand);font-size:14px;flex:1}
+  .appt .a .pill{font-family:var(--label);font-size:13px;border:1.2px solid var(--ink);border-radius:999px;padding:1px 8px;background:var(--accent-soft)}
+
+  /* tabs */
+  .tabs{display:flex;align-items:center;gap:0;border-bottom:1.5px solid var(--ink);padding:0 4px;margin-top:4px}
+  .tabs .t{padding:8px 14px;font-family:var(--hand);font-size:15px;color:var(--ink-2);position:relative;cursor:default}
+  .tabs .t + .t{border-left:1.2px dashed rgba(28,26,23,.35)}
+  .tabs .t.active{color:var(--ink);font-weight:700}
+  .tabs .t.active::after{content:"";position:absolute;left:8px;right:8px;bottom:-1.5px;height:3px;background:var(--accent);border-radius:2px}
+  .tabs .count{font-family:var(--mono);font-size:10px;color:var(--ink-3);margin-left:6px}
+  .tabs .right{margin-left:auto;display:flex;gap:8px;padding:6px 0}
+
+  /* orders table */
+  .table{border:1.8px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden}
+  .thead,.trow{display:grid;grid-template-columns:80px 1.2fr 1.4fr 1.2fr 1fr 110px 36px;gap:10px;align-items:center;padding:10px 14px}
+  .thead{background:var(--paper-2);border-bottom:1.8px solid var(--ink);font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--ink-2);text-transform:uppercase}
+  .trow{border-bottom:1.2px dashed rgba(28,26,23,.25);font-family:var(--hand);font-size:14px}
+  .trow:last-child{border-bottom:0}
+  .trow:hover{background:#fbf7ec}
+  .trow .id{font-family:var(--mono);font-size:11px;color:var(--ink-2)}
+  .trow .car{display:flex;align-items:center;gap:8px}
+  .trow .car .badge{width:24px;height:18px;border:1.4px solid var(--ink);border-radius:3px;background:var(--paper-2);font-family:var(--mono);font-size:9px;display:flex;align-items:center;justify-content:center}
+  .status{display:inline-flex;align-items:center;gap:6px;font-family:var(--hand);font-size:13px}
+  .dot{width:9px;height:9px;border-radius:50%;border:1.4px solid var(--ink);background:#fff;flex:none;position:relative}
+  .dot.work{background:var(--accent)}
+  .dot.wait{background:#fff}
+  .dot.done{background:var(--ink)}
+  .dot.alarm{background:#ff8a3c}
+  .sum{font-family:var(--mono);font-size:13px;color:var(--ink);text-align:right}
+  .more{width:22px;height:22px;border:1.4px solid var(--ink);border-radius:4px;display:flex;align-items:center;justify-content:center;background:#fff;font-family:var(--mono);font-size:10px}
+
+  /* variant 2: command palette / single-column rail */
+  .v2 .frame{grid-template-columns:72px 1fr}
+  .v2 .sidebar{align-items:center;padding:14px 6px}
+  .v2 .nav-i{flex-direction:column;gap:4px;font-size:11px;padding:8px 6px;width:56px;text-align:center}
+  .v2 .nav-i .ic{width:22px;height:22px}
+  .v2 .nav-i.active::before{left:-7px}
+
+  /* variant 3: split layout — kanban-style boxes view */
+  .v3 .kpis{grid-template-columns:1.4fr 1fr 1fr}
+  .v3 .body-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
+  .v3 .col-pane{border:1.8px solid var(--ink);border-radius:8px;background:#fff;padding:10px;min-height:380px;display:flex;flex-direction:column;gap:8px}
+  .v3 .col-pane h4{margin:0;font-family:var(--hand);font-size:15px;display:flex;align-items:center;gap:8px}
+  .v3 .col-pane h4 .c{font-family:var(--mono);font-size:10px;color:var(--ink-3)}
+  .v3 .col-pane h4 .bar{flex:1;height:3px;background:var(--accent);border-radius:2px}
+  .v3 .card{border:1.5px solid var(--ink);border-radius:6px;padding:8px;background:#fff;display:flex;flex-direction:column;gap:4px}
+  .v3 .card .top{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--ink-3)}
+  .v3 .card .nm{font-family:var(--hand);font-size:14px;font-weight:700}
+  .v3 .card .sv{font-family:var(--label);font-size:14px;color:var(--ink-2)}
+  .v3 .card .ft{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:11px}
+  .v3 .card.acc{background:var(--accent-soft);border-color:var(--accent)}
+
+  /* variant 4: hi-fi preview (dark/neon) */
+  .hf{
+    --bg:#121212; --bg2:#1A1A1A; --panel:#202020; --line:#2a2a2a; --line2:#333;
+    --tx:#E0E0E0; --tx2:#888; --neon:#BF00FF; --neon2:#9D00FF;
+    background:var(--bg);color:var(--tx);
+    border-radius:10px;border:2px solid var(--ink);overflow:hidden;
+    font-family:"Inter",system-ui,sans-serif;font-size:13px;
+  }
+  .hf .hf-frame{display:grid;grid-template-columns:240px 1fr;min-height:760px}
+  .hf .side{background:var(--bg2);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:6px}
+  .hf .side .brand{display:flex;align-items:center;gap:10px;padding:4px 6px 18px;border-bottom:1px solid var(--line);margin-bottom:10px}
+  .hf .side .brand .m{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--neon),var(--neon2));box-shadow:0 0 14px rgba(191,0,255,.55)}
+  .hf .side .brand .nm{font-weight:600;letter-spacing:.5px}
+  .hf .side .brand .nm em{color:var(--tx2);font-style:normal;font-weight:400}
+  .hf .side .grp{font-size:10px;letter-spacing:.18em;color:var(--tx2);text-transform:uppercase;padding:14px 10px 6px}
+  .hf .nav{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:8px;color:var(--tx2);position:relative;cursor:pointer;font-size:13.5px}
+  .hf .nav svg{width:18px;height:18px;flex:none;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .hf .nav:hover{color:var(--tx);background:rgba(255,255,255,.02)}
+  .hf .nav.on{color:var(--neon)}
+  .hf .nav.on::before{content:"";position:absolute;left:-14px;top:6px;bottom:6px;width:2px;background:var(--neon);box-shadow:0 0 8px var(--neon),0 0 16px rgba(191,0,255,.6);border-radius:2px}
+  .hf .main{padding:20px 24px;display:flex;flex-direction:column;gap:18px;min-width:0}
+  .hf .top{display:flex;align-items:center;gap:14px}
+  .hf .top h3{font-size:22px;font-weight:600;margin:0;letter-spacing:.2px}
+  .hf .top .sub{color:var(--tx2);font-size:12px}
+  .hf .top .search{flex:1;display:flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--panel);border-radius:8px;padding:8px 12px;color:var(--tx2);max-width:340px}
+  .hf .top .search input{all:unset;flex:1;color:var(--tx);font-size:13px}
+  .hf .icbtn{width:36px;height:36px;border:1px solid var(--line2);background:var(--panel);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--tx2);cursor:pointer}
+  .hf .icbtn:hover{color:var(--tx);border-color:#444}
+  .hf .icbtn svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .hf .cta{
+    border:0;background:linear-gradient(180deg,var(--neon) 0%,var(--neon2) 100%);
+    color:#fff;font-weight:600;font-size:13px;letter-spacing:.2px;
+    padding:9px 16px;border-radius:8px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:8px;
+    box-shadow:0 0 0 1px rgba(191,0,255,.4),0 0 18px rgba(191,0,255,.45),0 6px 18px rgba(157,0,255,.25);
+  }
+  .hf .cta:hover{box-shadow:0 0 0 1px rgba(191,0,255,.6),0 0 26px rgba(191,0,255,.7),0 8px 24px rgba(157,0,255,.35)}
+  .hf .cta svg{width:14px;height:14px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .hf .av{width:36px;height:36px;border-radius:50%;background:#222;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;color:var(--tx2);font-size:12px}
+
+  .hf .kpis{display:grid;grid-template-columns:1fr 1.2fr 1.2fr;gap:14px}
+  .hf .w{background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:16px 18px;transition:border-color .25s,box-shadow .25s}
+  .hf .w:hover{border-color:rgba(191,0,255,.55);box-shadow:0 0 0 1px rgba(191,0,255,.18),0 8px 28px rgba(157,0,255,.12)}
+  .hf .w .h{display:flex;align-items:center;justify-content:space-between;color:var(--tx2);font-size:11px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:10px}
+  .hf .w .h svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .hf .w .big{font-family:"Inter",sans-serif;font-size:32px;font-weight:600;letter-spacing:.5px;color:var(--tx)}
+  .hf .w .big .div{color:var(--tx2);font-weight:400}
+  .hf .w .delta{font-size:11.5px;color:var(--tx2)}
+  .hf .w .delta b{color:#9d00ff;font-weight:600}
+  .hf .w .delta b.up{color:#7cf08a}
+  .hf .boxgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}
+  .hf .boxgrid .b{height:8px;border-radius:2px;background:#2a2a2a}
+  .hf .boxgrid .b.on{background:linear-gradient(90deg,var(--neon),var(--neon2));box-shadow:0 0 8px rgba(191,0,255,.5)}
+  .hf .legend{display:flex;justify-content:space-between;font-size:10px;color:var(--tx2);margin-top:8px;letter-spacing:.1em}
+  .hf .alist{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+  .hf .alist .it{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+  .hf .alist .it:first-child{border-top:0}
+  .hf .alist .t{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--neon);width:46px}
+  .hf .alist .nm{flex:1;font-size:12.5px;color:var(--tx)}
+  .hf .alist .car{font-size:11px;color:var(--tx2)}
+
+  .hf .tabs{display:flex;align-items:center;border-bottom:1px solid var(--line);gap:0}
+  .hf .tabs .t{padding:10px 18px;font-size:13px;color:var(--tx2);position:relative;cursor:pointer;border-right:1px solid var(--line)}
+  .hf .tabs .t:first-child{border-left:1px solid var(--line)}
+  .hf .tabs .t .c{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--tx2);margin-left:8px;padding:1px 6px;border-radius:99px;background:#2a2a2a}
+  .hf .tabs .t.on{color:var(--neon)}
+  .hf .tabs .t.on .c{background:rgba(191,0,255,.18);color:var(--neon)}
+  .hf .tabs .t.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--neon);box-shadow:0 0 10px var(--neon),0 0 20px rgba(191,0,255,.6)}
+  .hf .tabs .right{margin-left:auto;display:flex;gap:8px;padding:6px 4px}
+
+  .hf .table{background:var(--panel);border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+  .hf .thead,.hf .trow{display:grid;grid-template-columns:90px 1.4fr 1.6fr 1.2fr 1fr 110px 36px;gap:14px;align-items:center;padding:12px 18px}
+  .hf .thead{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--tx2);border-bottom:1px solid var(--line)}
+  .hf .trow{border-top:1px solid var(--line);font-size:13px;color:var(--tx);transition:background .2s,box-shadow .2s,border-color .2s}
+  .hf .trow:hover{background:#181818;box-shadow:inset 2px 0 0 var(--neon),inset 0 0 24px rgba(191,0,255,.07)}
+  .hf .trow .id{font-family:"JetBrains Mono",monospace;color:var(--tx2);font-size:12px}
+  .hf .trow .cli{display:flex;align-items:center;gap:10px}
+  .hf .trow .cli .av2{width:26px;height:26px;border-radius:50%;background:#2a2a2a;border:1px solid var(--line2);font-size:11px;color:var(--tx2);display:flex;align-items:center;justify-content:center}
+  .hf .trow .car2{color:var(--tx);display:flex;align-items:center;gap:8px}
+  .hf .trow .car2 .b{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--tx2);padding:2px 6px;border:1px solid var(--line2);border-radius:4px}
+  .hf .trow .svc{color:var(--tx)}
+  .hf .trow .st{display:inline-flex;align-items:center;gap:8px;font-size:12px}
+  .hf .trow .st .d{width:8px;height:8px;border-radius:50%;background:#444}
+  .hf .trow .st.work .d{background:var(--neon);box-shadow:0 0 8px var(--neon),0 0 14px rgba(191,0,255,.6)}
+  .hf .trow .st.work{color:var(--neon)}
+  .hf .trow .st.wait .d{background:#f5c451;box-shadow:0 0 6px rgba(245,196,81,.5)}
+  .hf .trow .st.wait{color:#f5c451}
+  .hf .trow .st.done .d{background:#7cf08a;box-shadow:0 0 6px rgba(124,240,138,.5)}
+  .hf .trow .st.done{color:#7cf08a}
+  .hf .trow .sum2{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--tx);text-align:right}
+  .hf .trow .more2{width:28px;height:28px;border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--tx2);cursor:pointer}
+  .hf .trow:hover .more2{border-color:var(--neon);color:var(--neon);box-shadow:0 0 10px rgba(191,0,255,.4)}
+
+  /* tweaks panel container override */
+  .tweaks-fab{position:fixed;right:18px;bottom:18px;z-index:50}
+
+  /* layout helpers */
+  .stack{display:flex;flex-direction:column;gap:14px}
+  .grid-2{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+
+  /* hide non-active variant sheet */
+  .sheet[data-variant]{display:none}
+  .sheet[data-variant].active{display:block}
+
+  /* footer key */
+  .key-row{max-width:1380px;margin:18px auto 0;display:flex;flex-wrap:wrap;gap:14px 24px;font-family:var(--label);font-size:17px;color:var(--ink-2)}
+  .key-row .k{display:inline-flex;align-items:center;gap:6px}
+  .key-row .sw{width:14px;height:14px;border:1.4px solid var(--ink);border-radius:3px;background:#fff;display:inline-block}
+  .key-row .sw.acc{background:var(--accent);border-color:var(--accent)}
+  .key-row .sw.fill{background:var(--paper-2)}
+  .key-row .sw.ink{background:var(--ink)}
+</style>
+</head>
+<body>
+
+<div class="doc-head">
+  <div>
+    <h1>CRM · Detailing studio — dashboard wireframes</h1>
+    <div class="sub">low-fi exploration · 4 layout directions for «Мониторинг&nbsp;Заказов»</div>
+  </div>
+  <div class="meta">
+    <b>Project / Detail.OS</b>
+    Sheet 01 / desktop 1440+<br/>
+    Pen sketch · v0.1
+  </div>
+</div>
+
+<div class="tabbar" id="tabbar">
+  <button class="active" data-target="v1"><span class="num">01</span>Classic Sidebar</button>
+  <button data-target="v2"><span class="num">02</span>Icon Rail + Inspector</button>
+  <button data-target="v3"><span class="num">03</span>Bay Kanban</button>
+  <button data-target="v4"><span class="num">04</span>Dark Hi-fi Preview</button>
+  <span class="legend">← rough sketches · pick a direction →</span>
+</div>
+
+<!-- =================================================================
+     VARIANT 1 — classic dashboard (sidebar + 3 KPIs + tabs + table)
+     ================================================================= -->
+<section class="sheet active" data-variant="v1">
+  <div class="sheet-title">
+    <span class="stamp">V — 01</span>
+    <h2>Classic dashboard</h2>
+    <span class="note">~ closest to the brief · safe & legible</span>
+  </div>
+
+  <div class="ruler"><span>0</span><span>240</span><span>480</span><span>720</span><span>960</span><span>1200</span><span>1440</span></div>
+
+  <div class="frame">
+    <!-- sidebar -->
+    <div class="wf sidebar fill">
+      <div class="logo">
+        <div class="mark">D</div>
+        <div>
+          <div class="scribble" style="font-weight:700">Detail.OS</div>
+          <div class="lbl xs">studio · бокс №2</div>
+        </div>
+      </div>
+      <nav>
+        <div class="nav-i active"><span class="ic"></span>Мониторинг</div>
+        <div class="nav-i"><span class="ic"></span>Заказы</div>
+        <div class="nav-i"><span class="ic"></span>Клиенты</div>
+        <div class="nav-i"><span class="ic"></span>Боксы</div>
+        <div class="nav-i"><span class="ic"></span>Склад</div>
+        <div class="nav-i"><span class="ic"></span>Финансы</div>
+        <div class="nav-i"><span class="ic"></span>Отчёты</div>
+      </nav>
+      <div style="margin-top:auto" class="lbl xs muted">v0.1 · sketch</div>
+    </div>
+
+    <!-- main -->
+    <div class="stack">
+      <!-- topbar -->
+      <div class="wf topbar">
+        <h3>Мониторинг Заказов</h3>
+        <span class="crumbs">/ сегодня · 04 мая</span>
+        <div class="search"><span class="lbl">⌕ поиск по ID / клиенту…</span></div>
+        <div class="ghost-btn">фильтры</div>
+        <div class="cta">＋ Добавить заказ</div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpis">
+        <div class="wf kpi">
+          <div class="ttl"><span class="nm">Боксы в работе</span><span class="ic">▦</span></div>
+          <div class="big">4 <span class="lbl">/ 6</span></div>
+          <div class="boxes">
+            <div class="b on"></div><div class="b on"></div><div class="b on"></div>
+            <div class="b on"></div><div class="b"></div><div class="b"></div>
+          </div>
+          <div class="delta">2 свободно · ср. цикл 3.5 ч</div>
+        </div>
+
+        <div class="wf kpi">
+          <div class="ttl"><span class="nm">Выручка за день</span><span class="ic">₽</span></div>
+          <div class="big">186 400 ₽</div>
+          <div class="spark">
+            <svg viewBox="0 0 320 46" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="grad1" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stop-color="#7a3cff" stop-opacity=".35"/>
+                  <stop offset="1" stop-color="#7a3cff" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0 36 L32 30 L64 32 L96 22 L128 26 L160 14 L192 18 L224 10 L256 16 L288 6 L320 12 L320 46 L0 46 Z" fill="url(#grad1)"/>
+              <path d="M0 36 L32 30 L64 32 L96 22 L128 26 L160 14 L192 18 L224 10 L256 16 L288 6 L320 12" fill="none" stroke="#7a3cff" stroke-width="2"/>
+              <circle cx="288" cy="6" r="3" fill="#fff" stroke="#7a3cff" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="delta">+12% к среднему · цель 220k</div>
+        </div>
+
+        <div class="wf kpi">
+          <div class="ttl"><span class="nm">Ближайшие записи</span><span class="ic">⌚</span></div>
+          <div class="appt">
+            <div class="a"><span class="t">14:30</span><span class="nm">И. Петров · G-Class</span><span class="pill">Керамика</span></div>
+            <div class="a"><span class="t">15:00</span><span class="nm">А. Климов · Cayenne</span><span class="pill">Полировка</span></div>
+            <div class="a"><span class="t">16:15</span><span class="nm">Д. Орлов · M5</span><span class="pill">Бронеплёнка</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- tabs -->
+      <div class="tabs">
+        <div class="t active">В работе <span class="count">04</span></div>
+        <div class="t">Ожидание <span class="count">03</span></div>
+        <div class="t">Завершено <span class="count">12</span></div>
+        <div class="right">
+          <span class="lbl sm">сорт: дата ↓</span>
+          <span class="lbl sm">· вид: таблица</span>
+        </div>
+      </div>
+
+      <!-- table -->
+      <div class="table">
+        <div class="thead">
+          <div>ID</div><div>Клиент</div><div>Автомобиль</div><div>Услуга</div><div>Статус</div><div style="text-align:right">Сумма</div><div></div>
+        </div>
+        <div class="trow"><div class="id">#DT-1042</div><div>Игорь Петров</div><div class="car"><span class="badge">MB</span>Mercedes-Benz G-Class</div><div>Керамика 9H</div><div class="status"><span class="dot work"></span>В боксе №1</div><div class="sum">85 000 ₽</div><div class="more">⋯</div></div>
+        <div class="trow"><div class="id">#DT-1041</div><div>Артём Климов</div><div class="car"><span class="badge">PO</span>Porsche Cayenne</div><div>Полировка 2-ст.</div><div class="status"><span class="dot work"></span>В боксе №2</div><div class="sum">42 000 ₽</div><div class="more">⋯</div></div>
+        <div class="trow"><div class="id">#DT-1040</div><div>Денис Орлов</div><div class="car"><span class="badge">BM</span>BMW M5 Competition</div><div>Бронеплёнка капот</div><div class="status"><span class="dot work"></span>В боксе №4</div><div class="sum">68 500 ₽</div><div class="more">⋯</div></div>
+        <div class="trow"><div class="id">#DT-1039</div><div>Светлана Морозова</div><div class="car"><span class="badge">AU</span>Audi RS6 Avant</div><div>Сухая чистка салона</div><div class="status"><span class="dot wait"></span>Ожидание</div><div class="sum">14 800 ₽</div><div class="more">⋯</div></div>
+        <div class="trow"><div class="id">#DT-1038</div><div>Кирилл Зайцев</div><div class="car"><span class="badge">MB</span>Mercedes-Benz GLE</div><div>Керамика кузов</div><div class="status"><span class="dot wait"></span>Сегодня 16:15</div><div class="sum">72 000 ₽</div><div class="more">⋯</div></div>
+        <div class="trow"><div class="id">#DT-1037</div><div>Полина Сидорова</div><div class="car"><span class="badge">PO</span>Porsche Macan</div><div>Полировка фар</div><div class="status"><span class="dot done"></span>Завершено</div><div class="sum">8 500 ₽</div><div class="more">⋯</div></div>
+        <div class="trow"><div class="id">#DT-1036</div><div>Михаил Антонов</div><div class="car"><span class="badge">BM</span>BMW X7</div><div>Бронеплёнка зеркала</div><div class="status"><span class="dot done"></span>Завершено</div><div class="sum">11 200 ₽</div><div class="more">⋯</div></div>
+        <div class="trow"><div class="id">#DT-1035</div><div>Е. Шаповалова</div><div class="car"><span class="badge">AU</span>Audi Q8</div><div>Сухая чистка + полир.</div><div class="status"><span class="dot alarm"></span>Просрочено 12 мин</div><div class="sum">23 600 ₽</div><div class="more">⋯</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-foot">
+    <span class="pro"><b>Знакомо</b> большинству админов</span>
+    <span class="pro"><b>Высокая плотность</b> — много заказов в одном экране</span>
+    <span class="con"><b>Скучно</b> — близко к шаблонной CRM</span>
+    <span class="con">KPI «Ближайшие записи» <b>тесно</b> в виджете</span>
+  </div>
+</section>
+
+<!-- =================================================================
+     VARIANT 2 — icon rail + inspector pane
+     ================================================================= -->
+<section class="sheet" data-variant="v2">
+  <div class="sheet-title">
+    <span class="stamp">V — 02</span>
+    <h2>Icon rail + right inspector</h2>
+    <span class="note">~ для админа за компом весь день · быстрый просмотр заказа</span>
+  </div>
+  <div class="ruler"><span>0</span><span>240</span><span>480</span><span>720</span><span>960</span><span>1200</span><span>1440</span></div>
+
+  <div class="v2 wrap">
+    <div class="frame">
+      <!-- icon rail -->
+      <div class="wf sidebar fill">
+        <div class="logo" style="justify-content:center;border:0;padding-bottom:8px"><div class="mark">D</div></div>
+        <nav>
+          <div class="nav-i active"><span class="ic"></span>Дашборд</div>
+          <div class="nav-i"><span class="ic"></span>Заказы</div>
+          <div class="nav-i"><span class="ic"></span>Клиенты</div>
+          <div class="nav-i"><span class="ic"></span>Боксы</div>
+          <div class="nav-i"><span class="ic"></span>Склад</div>
+          <div class="nav-i"><span class="ic"></span>Финансы</div>
+        </nav>
+      </div>
+
+      <!-- main with inspector -->
+      <div class="stack">
+        <div class="wf topbar">
+          <h3>Мониторинг Заказов</h3>
+          <span class="crumbs">04.05 · смена А</span>
+          <div class="search"><span class="lbl">⌕ Cmd-K · быстрый поиск</span></div>
+          <div class="cta">＋ Добавить заказ</div>
+        </div>
+
+        <div class="kpis">
+          <div class="wf kpi"><div class="ttl"><span class="nm">Боксы 4/6</span><span class="ic">▦</span></div>
+            <div class="big">4 <span class="lbl">в работе</span></div>
+            <div class="boxes"><div class="b on"></div><div class="b on"></div><div class="b on"></div><div class="b on"></div><div class="b"></div><div class="b"></div></div>
+          </div>
+          <div class="wf kpi"><div class="ttl"><span class="nm">Выручка</span><span class="ic">₽</span></div>
+            <div class="big">186 400 ₽</div>
+            <div class="spark"><svg viewBox="0 0 320 46" preserveAspectRatio="none">
+              <path d="M0 30 L40 28 L80 22 L120 24 L160 14 L200 18 L240 10 L280 14 L320 6" fill="none" stroke="#7a3cff" stroke-width="2"/>
+              <circle cx="320" cy="6" r="3" fill="#fff" stroke="#7a3cff" stroke-width="2"/>
+            </svg></div>
+          </div>
+          <div class="wf kpi"><div class="ttl"><span class="nm">Сегодня записано</span><span class="ic">⌚</span></div>
+            <div class="big">9 <span class="lbl">визитов</span></div>
+            <div class="lbl">след: 14:30 · И.&nbsp;Петров · G-Class</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="stack">
+            <div class="tabs">
+              <div class="t active">В работе <span class="count">04</span></div>
+              <div class="t">Ожидание <span class="count">03</span></div>
+              <div class="t">Завершено <span class="count">12</span></div>
+            </div>
+            <div class="table">
+              <div class="thead" style="grid-template-columns:80px 1.2fr 1.4fr 110px 80px 36px">
+                <div>ID</div><div>Клиент</div><div>Авто · услуга</div><div>Статус</div><div style="text-align:right">Сумма</div><div></div>
+              </div>
+              <div class="trow" style="grid-template-columns:80px 1.2fr 1.4fr 110px 80px 36px;background:#fbf7ec"><div class="id">#1042</div><div>И. Петров</div><div class="car"><span class="badge">MB</span>G-Class · Керамика</div><div class="status"><span class="dot work"></span>Бокс №1</div><div class="sum">85k</div><div class="more">→</div></div>
+              <div class="trow" style="grid-template-columns:80px 1.2fr 1.4fr 110px 80px 36px"><div class="id">#1041</div><div>А. Климов</div><div class="car"><span class="badge">PO</span>Cayenne · Полировка</div><div class="status"><span class="dot work"></span>Бокс №2</div><div class="sum">42k</div><div class="more">⋯</div></div>
+              <div class="trow" style="grid-template-columns:80px 1.2fr 1.4fr 110px 80px 36px"><div class="id">#1040</div><div>Д. Орлов</div><div class="car"><span class="badge">BM</span>M5 · Бронеплёнка</div><div class="status"><span class="dot work"></span>Бокс №4</div><div class="sum">68k</div><div class="more">⋯</div></div>
+              <div class="trow" style="grid-template-columns:80px 1.2fr 1.4fr 110px 80px 36px"><div class="id">#1039</div><div>С. Морозова</div><div class="car"><span class="badge">AU</span>RS6 · Сухая чистка</div><div class="status"><span class="dot wait"></span>Ожидает</div><div class="sum">14k</div><div class="more">⋯</div></div>
+              <div class="trow" style="grid-template-columns:80px 1.2fr 1.4fr 110px 80px 36px"><div class="id">#1038</div><div>К. Зайцев</div><div class="car"><span class="badge">MB</span>GLE · Керамика</div><div class="status"><span class="dot wait"></span>16:15</div><div class="sum">72k</div><div class="more">⋯</div></div>
+              <div class="trow" style="grid-template-columns:80px 1.2fr 1.4fr 110px 80px 36px"><div class="id">#1035</div><div>Е. Шаповалова</div><div class="car"><span class="badge">AU</span>Q8 · Чистка + полир.</div><div class="status"><span class="dot alarm"></span>Просрочка</div><div class="sum">23k</div><div class="more">⋯</div></div>
+            </div>
+          </div>
+
+          <!-- inspector -->
+          <div class="wf" style="padding:14px;display:flex;flex-direction:column;gap:10px;position:relative">
+            <div class="row" style="justify-content:space-between">
+              <div>
+                <div class="mono">order · #DT-1042</div>
+                <div class="scribble" style="font-weight:700;font-size:18px">И. Петров — G-Class</div>
+              </div>
+              <div class="status"><span class="dot work"></span>В боксе №1</div>
+            </div>
+            <div class="wf hash" style="height:120px;border-style:solid"></div>
+            <div class="lbl">услуга · Керамика 9H · полный кузов</div>
+            <div class="scribble-lines"><i class="s80"></i><i class="s60"></i><i class="s40"></i></div>
+            <div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap">
+              <span class="lbl sm" style="border:1.4px solid var(--ink);padding:2px 8px;border-radius:99px">мойка ✓</span>
+              <span class="lbl sm" style="border:1.4px solid var(--ink);padding:2px 8px;border-radius:99px">обезжир ✓</span>
+              <span class="lbl sm" style="border:1.4px solid var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:99px">нанесение …</span>
+              <span class="lbl sm" style="border:1.4px dashed rgba(28,26,23,.4);padding:2px 8px;border-radius:99px">контроль</span>
+            </div>
+            <div class="row" style="margin-top:8px;justify-content:space-between">
+              <div class="lbl">мастер · Р. Гнатюк</div>
+              <div class="scribble" style="font-weight:700">85 000 ₽</div>
+            </div>
+            <div class="row" style="gap:8px;margin-top:auto">
+              <div class="ghost-btn">Чат с клиентом</div>
+              <div class="cta" style="background:#fff;color:var(--ink)">Закрыть смену →</div>
+            </div>
+            <div class="callout acc" style="top:-12px;right:18px;transform:rotate(-3deg)">click row → fills inspector</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-foot">
+    <span class="pro"><b>Контекст всегда виден</b> — заказ не нужно открывать в модалке</span>
+    <span class="pro">Узкий рейл = больше места под таблицу</span>
+    <span class="con">Таблица <b>уже</b> — меньше колонок одновременно</span>
+    <span class="con">Inspector нужен <b>дизайн пустого состояния</b></span>
+  </div>
+</section>
+
+<!-- =================================================================
+     VARIANT 3 — bay-kanban (boxes as columns)
+     ================================================================= -->
+<section class="sheet" data-variant="v3">
+  <div class="sheet-title">
+    <span class="stamp">V — 03</span>
+    <h2>Bay kanban — боксы как колонки</h2>
+    <span class="note">~ для бригадира на iPad · «что в каком боксе прямо сейчас»</span>
+  </div>
+  <div class="ruler"><span>0</span><span>240</span><span>480</span><span>720</span><span>960</span><span>1200</span><span>1440</span></div>
+
+  <div class="v3 wrap">
+    <div class="frame">
+      <div class="wf sidebar fill">
+        <div class="logo"><div class="mark">D</div><div><div class="scribble" style="font-weight:700">Detail.OS</div><div class="lbl xs">смена А</div></div></div>
+        <nav>
+          <div class="nav-i"><span class="ic"></span>Мониторинг</div>
+          <div class="nav-i active"><span class="ic"></span>Боксы</div>
+          <div class="nav-i"><span class="ic"></span>Заказы</div>
+          <div class="nav-i"><span class="ic"></span>Клиенты</div>
+          <div class="nav-i"><span class="ic"></span>Склад</div>
+        </nav>
+      </div>
+
+      <div class="stack">
+        <div class="wf topbar">
+          <h3>Мониторинг Заказов · по&nbsp;боксам</h3>
+          <span class="crumbs">live · обновлено 12 сек назад</span>
+          <div class="search"><span class="lbl">⌕ найти заказ…</span></div>
+          <div class="ghost-btn">список →</div>
+          <div class="cta">＋ Добавить заказ</div>
+        </div>
+
+        <!-- big KPI strip -->
+        <div class="kpis">
+          <div class="wf kpi" style="grid-row:span 1">
+            <div class="ttl"><span class="nm">Загрузка боксов</span><span class="ic">▦</span></div>
+            <div class="big">4<span class="lbl"> / 6 активны</span> · <span style="color:#a13c2a">1 простой</span></div>
+            <div class="boxes"><div class="b on"></div><div class="b on"></div><div class="b on"></div><div class="b on"></div><div class="b"></div><div class="b"></div></div>
+            <div class="lbl">бокс №3 свободен 22 мин · бокс №6 — техобслуж.</div>
+          </div>
+          <div class="wf kpi">
+            <div class="ttl"><span class="nm">Выручка дня</span><span class="ic">₽</span></div>
+            <div class="big">186 400 ₽</div>
+            <div class="spark"><svg viewBox="0 0 320 46" preserveAspectRatio="none">
+              <path d="M0 30 L40 26 L80 30 L120 18 L160 22 L200 12 L240 16 L280 6 L320 10" fill="none" stroke="#7a3cff" stroke-width="2"/>
+            </svg></div>
+            <div class="delta">+12% · цель 220k</div>
+          </div>
+          <div class="wf kpi">
+            <div class="ttl"><span class="nm">Очередь · 3</span><span class="ic">⌚</span></div>
+            <div class="lbl">14:30 · И. Петров · G-Class</div>
+            <div class="lbl">15:00 · А. Климов · Cayenne</div>
+            <div class="lbl">16:15 · Д. Орлов · M5</div>
+          </div>
+        </div>
+
+        <!-- tabs row above kanban -->
+        <div class="tabs">
+          <div class="t active">В работе <span class="count">04</span></div>
+          <div class="t">Ожидание <span class="count">03</span></div>
+          <div class="t">Завершено <span class="count">12</span></div>
+          <div class="right"><span class="lbl sm">фильтр: смена А · сегодня</span></div>
+        </div>
+
+        <!-- 3 panes: a 6-bay kanban compressed into 3 visible groups -->
+        <div class="body-grid">
+          <div class="col-pane">
+            <h4>Бокс №1 · Керамика<span class="c">2 шага из 4</span><span class="bar"></span></h4>
+            <div class="card acc">
+              <div class="top"><span>#DT-1042</span><span>★ VIP</span></div>
+              <div class="nm">И. Петров · G-Class</div>
+              <div class="sv">Керамика 9H · полный кузов</div>
+              <div class="ft"><span>мастер Р.Г.</span><span>85 000 ₽</span></div>
+            </div>
+            <div class="lbl xs muted" style="margin-top:auto">след.: 18:00 · X7 · керамика</div>
+          </div>
+
+          <div class="col-pane">
+            <h4>Бокс №2 · Полировка<span class="c">3 шага из 3</span><span class="bar" style="background:#7cf08a"></span></h4>
+            <div class="card">
+              <div class="top"><span>#DT-1041</span><span>финиш</span></div>
+              <div class="nm">А. Климов · Porsche Cayenne</div>
+              <div class="sv">Полировка 2-ст. + защита</div>
+              <div class="ft"><span>мастер Е.К.</span><span>42 000 ₽</span></div>
+            </div>
+            <div class="card" style="border-style:dashed;background:var(--paper-2)">
+              <div class="top"><span>#DT-1038</span><span>в очереди</span></div>
+              <div class="nm">К. Зайцев · GLE</div>
+              <div class="sv">Керамика кузов</div>
+              <div class="ft"><span>16:15</span><span>72 000 ₽</span></div>
+            </div>
+          </div>
+
+          <div class="col-pane">
+            <h4>Бокс №4 · Бронеплёнка<span class="c">1 из 5</span><span class="bar" style="background:#f5c451"></span></h4>
+            <div class="card">
+              <div class="top"><span>#DT-1040</span><span>раскрой</span></div>
+              <div class="nm">Д. Орлов · BMW M5</div>
+              <div class="sv">Бронеплёнка капот + бампер</div>
+              <div class="ft"><span>мастер А.С.</span><span>68 500 ₽</span></div>
+            </div>
+            <div class="card" style="border-style:dashed;background:var(--paper-2)">
+              <div class="top"><span>#DT-1039</span><span>ожидание</span></div>
+              <div class="nm">С. Морозова · Audi RS6</div>
+              <div class="sv">Сухая чистка салона</div>
+              <div class="ft"><span>сегодня</span><span>14 800 ₽</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- compact table below -->
+        <div class="table">
+          <div class="thead"><div>ID</div><div>Клиент</div><div>Автомобиль</div><div>Услуга</div><div>Статус</div><div style="text-align:right">Сумма</div><div></div></div>
+          <div class="trow"><div class="id">#1037</div><div>П. Сидорова</div><div class="car"><span class="badge">PO</span>Porsche Macan</div><div>Полировка фар</div><div class="status"><span class="dot done"></span>Завершено</div><div class="sum">8 500 ₽</div><div class="more">⋯</div></div>
+          <div class="trow"><div class="id">#1036</div><div>М. Антонов</div><div class="car"><span class="badge">BM</span>BMW X7</div><div>Бронеплёнка зеркала</div><div class="status"><span class="dot done"></span>Завершено</div><div class="sum">11 200 ₽</div><div class="more">⋯</div></div>
+          <div class="trow"><div class="id">#1035</div><div>Е. Шаповалова</div><div class="car"><span class="badge">AU</span>Audi Q8</div><div>Сухая чистка + полир.</div><div class="status"><span class="dot alarm"></span>Просрочено 12 мин</div><div class="sum">23 600 ₽</div><div class="more">⋯</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-foot">
+    <span class="pro"><b>Сразу видно</b> что в каком боксе</span>
+    <span class="pro">Хорошо <b>на iPad / TV</b> в самой студии</span>
+    <span class="con">Меньше заказов помещается на экране</span>
+    <span class="con">При 6+ боксах нужна горизонтальная прокрутка</span>
+  </div>
+</section>
+
+<!-- =================================================================
+     VARIANT 4 — hi-fi dark/neon preview
+     ================================================================= -->
+<section class="sheet" data-variant="v4" style="background:#1f1d1a;border-color:#0e0d0c">
+  <div class="sheet-title" style="color:#f1ede1">
+    <span class="stamp" style="background:#1f1d1a;border-color:#f1ede1;color:#f1ede1">V — 04</span>
+    <h2 style="color:#f1ede1">Hi-fi preview · dark + neon</h2>
+    <span class="note" style="color:#bdb6a4">~ как переводится Variant 01 в финальный стиль</span>
+  </div>
+
+  <div class="hf">
+    <div class="hf-frame">
+      <!-- sidebar -->
+      <aside class="side">
+        <div class="brand">
+          <div class="m"></div>
+          <div class="nm">Detail<em>.OS</em></div>
+        </div>
+        <div class="grp">Studio</div>
+        <div class="nav on">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          Мониторинг
+        </div>
+        <div class="nav">
+          <svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h12"/></svg>
+          Заказы
+        </div>
+        <div class="nav">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+          Клиенты
+        </div>
+        <div class="nav">
+          <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M9 6V3m6 3V3"/></svg>
+          Расписание
+        </div>
+        <div class="nav">
+          <svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5-9 5-9-5z"/><path d="M3 14l9 5 9-5M3 11l9 5 9-5"/></svg>
+          Боксы
+        </div>
+        <div class="grp">Operations</div>
+        <div class="nav">
+          <svg viewBox="0 0 24 24"><path d="M20 7H8l-2 13h12l2-13z"/><path d="M9 7V5a3 3 0 016 0v2"/></svg>
+          Склад
+        </div>
+        <div class="nav">
+          <svg viewBox="0 0 24 24"><path d="M4 19V5m4 14v-9m4 9V8m4 11v-6m4 6V11"/></svg>
+          Финансы
+        </div>
+        <div class="nav">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.6 1.6 0 00-1-1.5 1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H3a2 2 0 110-4h.1a1.6 1.6 0 001.5-1 1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V3a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H21a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/></svg>
+          Настройки
+        </div>
+      </aside>
+
+      <!-- main -->
+      <main class="main">
+        <div class="top">
+          <div>
+            <h3>Мониторинг Заказов</h3>
+            <div class="sub">понедельник · 04 мая 2026 · смена А</div>
+          </div>
+          <div class="search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input placeholder="Поиск по ID, клиенту, авто…" />
+            <span style="color:#555;font-family:'JetBrains Mono',monospace;font-size:11px">⌘K</span>
+          </div>
+          <div class="icbtn" title="Фильтры"><svg viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4"/></svg></div>
+          <div class="icbtn" title="Уведомления"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1112 0c0 7 3 7 3 9H3c0-2 3-2 3-9z"/><path d="M10 21a2 2 0 004 0"/></svg></div>
+          <button class="cta">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Добавить заказ
+          </button>
+          <div class="av">RG</div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="kpis">
+          <div class="w">
+            <div class="h"><span>Боксы в работе</span>
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            </div>
+            <div class="big">4<span class="div"> / 6</span></div>
+            <div class="boxgrid">
+              <div class="b on"></div><div class="b on"></div><div class="b on"></div>
+              <div class="b on"></div><div class="b"></div><div class="b"></div>
+            </div>
+            <div class="legend"><span>№1 · №2 · №4 · №5 заняты</span><span>2 свободно</span></div>
+          </div>
+
+          <div class="w">
+            <div class="h"><span>Выручка за день</span>
+              <svg viewBox="0 0 24 24"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 000 7H14a3.5 3.5 0 010 7H6"/></svg>
+            </div>
+            <div class="big">186 400 ₽</div>
+            <div class="delta"><b class="up">▲ +12.4%</b> к среднему за неделю · цель 220 000 ₽</div>
+            <svg viewBox="0 0 360 70" preserveAspectRatio="none" style="width:100%;height:60px;margin-top:10px;display:block">
+              <defs>
+                <linearGradient id="hfgrad" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#BF00FF" stop-opacity=".55"/>
+                  <stop offset="100%" stop-color="#BF00FF" stop-opacity="0"/>
+                </linearGradient>
+                <filter id="hfglow"><feGaussianBlur stdDeviation="2.4"/></filter>
+              </defs>
+              <path d="M0 56 L40 50 L80 52 L120 38 L160 42 L200 26 L240 30 L280 18 L320 24 L360 12 L360 70 L0 70 Z" fill="url(#hfgrad)"/>
+              <path d="M0 56 L40 50 L80 52 L120 38 L160 42 L200 26 L240 30 L280 18 L320 24 L360 12" fill="none" stroke="#BF00FF" stroke-width="1.6" filter="url(#hfglow)" opacity=".7"/>
+              <path d="M0 56 L40 50 L80 52 L120 38 L160 42 L200 26 L240 30 L280 18 L320 24 L360 12" fill="none" stroke="#BF00FF" stroke-width="1.4"/>
+              <circle cx="360" cy="12" r="3.2" fill="#fff"/>
+              <circle cx="360" cy="12" r="6" fill="none" stroke="#BF00FF" opacity=".6"/>
+            </svg>
+          </div>
+
+          <div class="w">
+            <div class="h"><span>Ближайшие записи</span>
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </div>
+            <div class="alist">
+              <div class="it"><span class="t">14:30</span><span class="nm">Игорь Петров</span><span class="car">G-Class · Керамика</span></div>
+              <div class="it"><span class="t">15:00</span><span class="nm">Артём Климов</span><span class="car">Cayenne · Полировка</span></div>
+              <div class="it"><span class="t">16:15</span><span class="nm">Денис Орлов</span><span class="car">M5 · Бронеплёнка</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- tabs -->
+        <div class="tabs">
+          <div class="t on">В работе <span class="c">04</span></div>
+          <div class="t">Ожидание <span class="c">03</span></div>
+          <div class="t">Завершено <span class="c">12</span></div>
+          <div class="right">
+            <div class="icbtn"><svg viewBox="0 0 24 24"><path d="M3 6h18M6 12h12M10 18h4"/></svg></div>
+            <div class="icbtn"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+          </div>
+        </div>
+
+        <!-- table -->
+        <div class="table">
+          <div class="thead">
+            <div>ID</div><div>Клиент</div><div>Автомобиль</div><div>Услуга</div><div>Статус</div><div style="text-align:right">Сумма</div><div></div>
+          </div>
+          <div class="trow">
+            <div class="id">#DT-1042</div>
+            <div class="cli"><div class="av2">ИП</div>Игорь Петров</div>
+            <div class="car2"><span class="b">MB</span>Mercedes-Benz G-Class</div>
+            <div class="svc">Керамика 9H</div>
+            <div><span class="st work"><span class="d"></span>В боксе №1</span></div>
+            <div class="sum2">85 000 ₽</div>
+            <div><div class="more2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></div></div>
+          </div>
+          <div class="trow">
+            <div class="id">#DT-1041</div>
+            <div class="cli"><div class="av2">АК</div>Артём Климов</div>
+            <div class="car2"><span class="b">PO</span>Porsche Cayenne Turbo</div>
+            <div class="svc">Полировка 2-ст.</div>
+            <div><span class="st work"><span class="d"></span>В боксе №2</span></div>
+            <div class="sum2">42 000 ₽</div>
+            <div><div class="more2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></div></div>
+          </div>
+          <div class="trow">
+            <div class="id">#DT-1040</div>
+            <div class="cli"><div class="av2">ДО</div>Денис Орлов</div>
+            <div class="car2"><span class="b">BM</span>BMW M5 Competition</div>
+            <div class="svc">Бронеплёнка капот</div>
+            <div><span class="st work"><span class="d"></span>В боксе №4</span></div>
+            <div class="sum2">68 500 ₽</div>
+            <div><div class="more2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></div></div>
+          </div>
+          <div class="trow">
+            <div class="id">#DT-1039</div>
+            <div class="cli"><div class="av2">СМ</div>Светлана Морозова</div>
+            <div class="car2"><span class="b">AU</span>Audi RS6 Avant</div>
+            <div class="svc">Сухая чистка салона</div>
+            <div><span class="st wait"><span class="d"></span>Ожидание</span></div>
+            <div class="sum2">14 800 ₽</div>
+            <div><div class="more2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></div></div>
+          </div>
+          <div class="trow">
+            <div class="id">#DT-1038</div>
+            <div class="cli"><div class="av2">КЗ</div>Кирилл Зайцев</div>
+            <div class="car2"><span class="b">MB</span>Mercedes-Benz GLE 53</div>
+            <div class="svc">Керамика кузов</div>
+            <div><span class="st wait"><span class="d"></span>Сегодня 16:15</span></div>
+            <div class="sum2">72 000 ₽</div>
+            <div><div class="more2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></div></div>
+          </div>
+          <div class="trow">
+            <div class="id">#DT-1037</div>
+            <div class="cli"><div class="av2">ПС</div>Полина Сидорова</div>
+            <div class="car2"><span class="b">PO</span>Porsche Macan GTS</div>
+            <div class="svc">Полировка фар</div>
+            <div><span class="st done"><span class="d"></span>Завершено</span></div>
+            <div class="sum2">8 500 ₽</div>
+            <div><div class="more2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></div></div>
+          </div>
+          <div class="trow">
+            <div class="id">#DT-1036</div>
+            <div class="cli"><div class="av2">МА</div>Михаил Антонов</div>
+            <div class="car2"><span class="b">BM</span>BMW X7 xDrive40i</div>
+            <div class="svc">Бронеплёнка зеркала</div>
+            <div><span class="st done"><span class="d"></span>Завершено</span></div>
+            <div class="sum2">11 200 ₽</div>
+            <div><div class="more2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></div></div>
+          </div>
+          <div class="trow">
+            <div class="id">#DT-1035</div>
+            <div class="cli"><div class="av2">ЕШ</div>Е. Шаповалова</div>
+            <div class="car2"><span class="b">AU</span>Audi Q8 55 TFSI</div>
+            <div class="svc">Сухая чистка + полир.</div>
+            <div><span class="st wait"><span class="d"></span>Просрочено 12 мин</span></div>
+            <div class="sum2">23 600 ₽</div>
+            <div><div class="more2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></div></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="sheet-foot" style="color:#bdb6a4">
+    <span class="pro" style="color:#bdb6a4"><b style="color:#f1ede1">Tone</b> — глубокий чёрный, дозированный неон, без «дешёвого» свечения</span>
+    <span class="pro" style="color:#bdb6a4"><b style="color:#f1ede1">Hover</b> — тонкая фиолетовая засветка границы строки/виджета</span>
+    <span class="con" style="color:#bdb6a4">Перевод 02 / 03 в hi-fi — следующий шаг, после выбора</span>
+  </div>
+</section>
+
+<!-- key / legend at bottom -->
+<div class="key-row">
+  <span class="k"><span class="sw"></span> default block</span>
+  <span class="k"><span class="sw fill"></span> sidebar / surface</span>
+  <span class="k"><span class="sw acc"></span> primary action / active</span>
+  <span class="k"><span class="sw ink"></span> ink (text / rules)</span>
+  <span class="k">— — — pending / dashed = optional / async</span>
+  <span class="k">⋯  row actions</span>
+</div>
+
+<div id="tweaks-root" class="tweaks-fab"></div>
+
+<!-- React + Babel -->
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+
+<!-- tab switcher -->
+<script>
+  (function(){
+    const buttons = document.querySelectorAll('#tabbar button');
+    const sheets = document.querySelectorAll('.sheet[data-variant]');
+    function go(target){
+      buttons.forEach(b=>b.classList.toggle('active', b.dataset.target===target));
+      sheets.forEach(s=>s.classList.toggle('active', s.dataset.variant===target));
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    buttons.forEach(b=>b.addEventListener('click',()=>go(b.dataset.target)));
+    // expose for tweaks
+    window.__goVariant = go;
+  })();
+</script>
+
+<!-- Tweaks -->
+<script type="text/babel">
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "variant": "v1",
+  "accent": "#7a3cff",
+  "showAnnotations": true,
+  "density": "comfortable"
+}/*EDITMODE-END*/;
+
+function App(){
+  const [t, setTweak] = window.useTweaks(TWEAK_DEFAULTS);
+
+  React.useEffect(()=>{
+    if (window.__goVariant) window.__goVariant(t.variant);
+  },[t.variant]);
+
+  React.useEffect(()=>{
+    document.documentElement.style.setProperty('--accent', t.accent);
+    // recolor accent-soft as a translucent version
+    document.documentElement.style.setProperty('--accent-soft',
+      t.accent === '#7a3cff' ? '#e9defd' :
+      t.accent === '#39d98a' ? '#dff5e8' :
+      t.accent === '#ff7a3c' ? '#ffe6d6' :
+      t.accent === '#3c8cff' ? '#dce9ff' : '#e9defd'
+    );
+  },[t.accent]);
+
+  React.useEffect(()=>{
+    document.body.classList.toggle('hide-annotations', !t.showAnnotations);
+  },[t.showAnnotations]);
+
+  return (
+    <window.TweaksPanel title="Tweaks">
+      <window.TweakSection label="Layout direction">
+        <window.TweakRadio
+          value={t.variant}
+          onChange={v=>setTweak('variant', v)}
+          options={[
+            {label:'01 · Classic', value:'v1'},
+            {label:'02 · Inspector', value:'v2'},
+            {label:'03 · Bays', value:'v3'},
+            {label:'04 · Hi-fi', value:'v4'},
+          ]}
+        />
+      </window.TweakSection>
+
+      <window.TweakSection label="Accent (sketch only)">
+        <window.TweakRadio
+          value={t.accent}
+          onChange={v=>setTweak('accent', v)}
+          options={[
+            {label:'Purple', value:'#7a3cff'},
+            {label:'Green', value:'#39d98a'},
+            {label:'Orange', value:'#ff7a3c'},
+            {label:'Blue', value:'#3c8cff'},
+          ]}
+        />
+        <div style={{fontSize:11,opacity:.6,marginTop:6}}>Hi-fi keeps neon #BF00FF.</div>
+      </window.TweakSection>
+
+      <window.TweakSection label="Annotations">
+        <window.TweakToggle
+          label="Show callouts"
+          checked={t.showAnnotations}
+          onChange={v=>setTweak('showAnnotations', v)}
+        />
+      </window.TweakSection>
+    </window.TweaksPanel>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('tweaks-root'));
+root.render(<App />);
+</script>
+
+<style>
+  .hide-annotations .callout, .hide-annotations .arrow{display:none !important}
+</style>
+
+</body>
+</html>

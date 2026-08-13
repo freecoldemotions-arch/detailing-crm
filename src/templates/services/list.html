@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Услуги — oklejka-crm{% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-4">
+  <h1 class="text-2xl font-bold">Услуги</h1>
+  <a href="/services/new" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+    + Новая услуга
+  </a>
+</div>
+
+<div class="bg-white rounded shadow overflow-hidden">
+  <table class="w-full">
+    <thead class="bg-gray-100 text-left text-sm">
+      <tr>
+        <th class="p-3">Название</th>
+        <th class="p-3">Цена</th>
+        <th class="p-3">Часы</th>
+        <th class="p-3">Статус</th>
+        <th class="p-3"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in services %}
+      <tr id="s-{{ s.id }}" class="border-t {% if not s.is_active %}text-gray-400{% endif %}">
+        <td class="p-3">{{ s.name }}</td>
+        <td class="p-3 text-sm">
+          {% if s.price_from == s.price_to %}
+            {{ s.price_from }} ₽
+          {% else %}
+            {{ s.price_from }}–{{ s.price_to }} ₽
+          {% endif %}
+        </td>
+        <td class="p-3 text-sm">{{ s.duration_hours or '—' }}</td>
+        <td class="p-3 text-sm">
+          {% if s.is_active %}<span class="text-green-700">Активна</span>
+          {% else %}<span>Архив</span>{% endif %}
+        </td>
+        <td class="p-3 text-right">
+          <a href="/services/{{ s.id }}/edit" class="text-blue-600 hover:underline text-sm">Изменить</a>
+          {% if s.is_active %}
+          <form method="post" action="/services/{{ s.id }}/archive" class="inline ml-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="text-red-600 hover:underline text-sm">В архив</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

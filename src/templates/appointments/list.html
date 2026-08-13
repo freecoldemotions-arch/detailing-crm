@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Записи — oklejka-crm{% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-4">
+  <h1 class="text-2xl font-bold">Записи</h1>
+  <div class="flex gap-2">
+    <a href="/appointments/view/calendar" class="px-3 py-2 rounded hover:bg-gray-100">
+      Календарь
+    </a>
+    <a href="/appointments/new" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+      + Новая запись
+    </a>
+  </div>
+</div>
+
+<div class="flex gap-2 mb-3 text-sm">
+  <a href="/appointments?date_from={{ today }}&date_to={{ tomorrow }}"
+     class="px-3 py-1 border rounded hover:bg-gray-50">Сегодня</a>
+  <a href="/appointments?date_from={{ week_start }}&date_to={{ week_end }}"
+     class="px-3 py-1 border rounded hover:bg-gray-50">Эта неделя</a>
+  <a href="/appointments?status_filter=scheduled"
+     class="px-3 py-1 border rounded hover:bg-gray-50">Запланированы</a>
+  <a href="/appointments?status_filter=in_progress"
+     class="px-3 py-1 border rounded hover:bg-gray-50">В работе</a>
+</div>
+
+<form method="get" action="/appointments" class="bg-white rounded shadow p-4 mb-4 grid grid-cols-2 md:grid-cols-5 gap-3">
+  <select name="status_filter" class="border rounded px-3 py-2">
+    <option value="" {% if not status_filter %}selected{% endif %}>Все статусы</option>
+    <option value="scheduled" {% if status_filter == 'scheduled' %}selected{% endif %}>Запланированы</option>
+    <option value="in_progress" {% if status_filter == 'in_progress' %}selected{% endif %}>В работе</option>
+    <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Завершены</option>
+    <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Отменены</option>
+  </select>
+  <input name="date_from" type="date" value="{{ date_from }}"
+         class="border rounded px-3 py-2" placeholder="С">
+  <input name="date_to" type="date" value="{{ date_to }}"
+         class="border rounded px-3 py-2" placeholder="По">
+  <button class="bg-gray-800 text-white px-3 py-2 rounded">Применить</button>
+  <a href="/appointments" class="px-3 py-2 text-center hover:bg-gray-100 rounded">Сброс</a>
+</form>
+
+<div class="bg-white rounded shadow overflow-hidden">
+  <table class="w-full">
+    <thead class="bg-gray-100 text-left text-sm">
+      <tr>
+        <th class="p-3">Когда</th>
+        <th class="p-3">Клиент</th>
+        <th class="p-3">Статус</th>
+        <th class="p-3">Мастер</th>
+        {% if user.role == 'admin' %}<th class="p-3 text-right">Цена</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in appointments %}
+      <tr class="border-t">
+        <td class="p-3 whitespace-nowrap">
+          <a href="/appointments/{{ a.id }}" class="text-blue-600 hover:underline">
+            {{ a.start_datetime.strftime('%d.%m %H:%M') }}–{{ a.end_datetime.strftime('%H:%M') }}
+          </a>
+        </td>
+        <td class="p-3 text-sm">#{{ a.client_id }}</td>
+        <td class="p-3 text-sm">
+          {% if a.status == 'scheduled' %}<span class="text-blue-700">Запланирована</span>
+          {% elif a.status == 'in_progress' %}<span class="text-orange-700">В работе</span>
+          {% elif a.status == 'completed' %}<span class="text-green-700">Завершена</span>
+          {% else %}<span class="text-gray-500 line-through">Отменена</span>{% endif %}
+        </td>
+        <td class="p-3 text-sm">#{{ a.master_id }}</td>
+        {% if user.role == 'admin' %}
+        <td class="p-3 text-right text-sm">
+          {% if a.actual_price is not none %}{{ a.actual_price }} ₽{% else %}—{% endif %}
+        </td>
+        {% endif %}
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="p-6 text-center text-gray-500">Записей не найдено</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if total > 50 %}
+<div class="mt-4 flex gap-2 items-center text-sm">
+  <span class="text-gray-600">Всего: {{ total }}</span>
+  {% if page > 1 %}
+  <a href="/appointments?page={{ page - 1 }}{% if status_filter %}&status_filter={{ status_filter }}{% endif %}"
+     class="px-3 py-1 border rounded hover:bg-gray-50">← Назад</a>
+  {% endif %}
+  <span>Стр. {{ page }}</span>
+  {% if page * 50 < total %}
+  <a href="/appointments?page={{ page + 1 }}{% if status_filter %}&status_filter={{ status_filter }}{% endif %}"
+     class="px-3 py-1 border rounded hover:bg-gray-50">Вперёд →</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

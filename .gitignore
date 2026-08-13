@@ -1,0 +1,10 @@
+.env
+.env.dev
+.env.prod
+*.pem
+*.key
+logs/
+__pycache__/
+.venv/
+*.pyc
+.DS_Store

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Импорт истории — oklejka-crm{% endblock %}
+{% block content %}
+<div class="max-w-3xl">
+  <h1 class="text-2xl font-bold mb-4">Импорт прошлых работ</h1>
+
+  <div class="bg-blue-50 text-blue-900 p-4 rounded mb-4 text-sm">
+    Вставьте CSV с заголовками:
+    <code class="bg-white px-1 rounded">client_id,car_id,service_id,master_id,service_date,actual_price,notes</code><br>
+    Все поля кроме <code>notes</code> обязательны. Дата — <code>YYYY-MM-DD</code>.
+    Записи импортируются со статусом <b>completed</b> и флагом приблизительного времени.
+  </div>
+
+  {% if result %}
+  <div class="bg-green-50 text-green-900 p-3 rounded mb-4">
+    Импортировано {{ result.inserted }} из {{ result.total_rows }} строк.
+  </div>
+  {% endif %}
+
+  {% if errors %}
+  <div class="bg-red-50 text-red-900 p-3 rounded mb-4">
+    <div class="font-semibold mb-2">Ошибки ({{ errors|length }}):</div>
+    <ul class="text-sm space-y-1">
+      {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <form method="post" action="/appointments/import" class="bg-white rounded shadow p-6 space-y-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <textarea name="csv_text" rows="14" required
+              placeholder="client_id,car_id,service_id,master_id,service_date,actual_price,notes&#10;1,1,1,2,2025-12-15,8500,&#10;2,3,1,2,2026-01-10,12000,Тонировка передних"
+              class="w-full border rounded px-3 py-2 font-mono text-sm"></textarea>
+    <div class="flex gap-2">
+      <button class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Импортировать</button>
+      <a href="/appointments" class="px-4 py-2 rounded hover:bg-gray-100">Назад</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

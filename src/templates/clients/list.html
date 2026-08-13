@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Клиенты — oklejka-crm{% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-4">
+  <h1 class="text-2xl font-bold">Клиенты</h1>
+  {% if user.role == 'admin' %}
+  <a href="/clients/new" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+    + Новый клиент
+  </a>
+  {% endif %}
+</div>
+
+<input
+  type="search"
+  name="q"
+  value="{{ q }}"
+  placeholder="Поиск по имени или телефону…"
+  class="w-full border rounded px-3 py-2 mb-4"
+  hx-get="/clients"
+  hx-trigger="keyup changed delay:300ms, search"
+  hx-target="#clients-tbody"
+  hx-swap="innerHTML"
+  hx-headers='{"HX-Trigger": "search-input"}'>
+
+<div class="bg-white rounded shadow overflow-hidden">
+  <table class="w-full">
+    <thead class="bg-gray-100 text-left text-sm">
+      <tr>
+        <th class="p-3">Имя</th>
+        <th class="p-3">Телефон</th>
+        <th class="p-3">Источник</th>
+        <th class="p-3">Мастер</th>
+      </tr>
+    </thead>
+    <tbody id="clients-tbody">
+      {% include "clients/_rows.html" %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

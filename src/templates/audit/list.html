@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Аудит — oklejka-crm{% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-4">
+  <h1 class="text-2xl font-bold">Журнал действий</h1>
+  <span class="text-sm text-gray-500">Всего: {{ total }}</span>
+</div>
+
+<div class="bg-white rounded shadow overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="bg-gray-100 text-left">
+      <tr>
+        <th class="p-3">Когда</th>
+        <th class="p-3">Кто</th>
+        <th class="p-3">Действие</th>
+        <th class="p-3">Объект</th>
+        <th class="p-3">IP</th>
+        <th class="p-3">Изменения</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in logs %}
+      <tr class="border-t">
+        <td class="p-3 whitespace-nowrap text-gray-600">
+          {{ log.created_at.strftime('%d.%m %H:%M:%S') }}
+        </td>
+        <td class="p-3">{% if log.user_id %}#{{ log.user_id }}{% else %}—{% endif %}</td>
+        <td class="p-3 font-mono">{{ log.action }}</td>
+        <td class="p-3 font-mono">{{ log.entity_type }}{% if log.entity_id %} #{{ log.entity_id }}{% endif %}</td>
+        <td class="p-3 text-gray-600">{{ log.ip_address or '—' }}</td>
+        <td class="p-3 text-xs text-gray-700">
+          {% if log.changes %}<code>{{ log.changes }}</code>{% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="p-6 text-center text-gray-500">Записей нет</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if total > 50 %}
+<div class="mt-4 flex gap-2 items-center text-sm">
+  {% if page > 1 %}<a href="?page={{ page - 1 }}" class="px-3 py-1 border rounded hover:bg-gray-50">← Назад</a>{% endif %}
+  <span>Стр. {{ page }}</span>
+  {% if page * 50 < total %}<a href="?page={{ page + 1 }}" class="px-3 py-1 border rounded hover:bg-gray-50">Вперёд →</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

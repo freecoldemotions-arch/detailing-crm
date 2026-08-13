@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Новая запись — oklejka-crm{% endblock %}
+{% block content %}
+<div class="max-w-2xl">
+  <h1 class="text-2xl font-bold mb-4">Новая запись</h1>
+
+  {% if error %}
+  <div class="bg-red-100 text-red-800 p-3 rounded mb-4">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="/appointments" class="bg-white rounded shadow p-6 space-y-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div>
+      <label class="block text-sm text-gray-600 mb-1">Клиент *</label>
+      <select name="client_id" id="client_id" required class="w-full border rounded px-3 py-2"
+              hx-get="/appointments/cars" hx-target="#car_id"
+              hx-trigger="change" hx-include="[name='client_id']">
+        <option value="">— выберите клиента —</option>
+        {% for c in clients %}
+        <option value="{{ c.id }}">{{ c.full_name }} · {{ c.phone_main }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label class="block text-sm text-gray-600 mb-1">Машина *</label>
+      <select name="car_id" id="car_id" required class="w-full border rounded px-3 py-2">
+        <option value="">— сначала выберите клиента —</option>
+      </select>
+    </div>
+
+    <div>
+      <label class="block text-sm text-gray-600 mb-1">Услуга *</label>
+      <select name="service_id" required class="w-full border rounded px-3 py-2">
+        <option value="">— выберите —</option>
+        {% for s in services %}
+        <option value="{{ s.id }}">{{ s.name }} ({{ s.price_from }}–{{ s.price_to }} ₽)</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label class="block text-sm text-gray-600 mb-1">Мастер *</label>
+      <select name="master_id" required class="w-full border rounded px-3 py-2">
+        <option value="">— выберите —</option>
+        {% for m in masters %}
+        <option value="{{ m.id }}" {% if user.role == 'master' and m.id == user.id %}selected{% endif %}>
+          {{ m.full_name }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Начало *</label>
+        <input name="start_datetime" type="datetime-local" required
+               class="w-full border rounded px-3 py-2">
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Конец *</label>
+        <input name="end_datetime" type="datetime-local" required
+               class="w-full border rounded px-3 py-2">
+      </div>
+    </div>
+
+    <label class="flex items-center gap-2">
+      <input type="checkbox" name="time_is_approximate" value="true">
+      <span class="text-sm">Время приблизительное (импорт истории)</span>
+    </label>
+
+    <div>
+      <label class="block text-sm text-gray-600 mb-1">Заметки</label>
+      <textarea name="notes" rows="3" class="w-full border rounded px-3 py-2"></textarea>
+    </div>
+
+    <div class="flex gap-2">
+      <button class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Создать</button>
+      <a href="/appointments" class="px-4 py-2 rounded hover:bg-gray-100">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

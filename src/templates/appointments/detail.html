@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Запись #{{ appt.id }}{% endblock %}
+{% block content %}
+<div class="max-w-3xl">
+  <div class="flex justify-between items-center mb-4">
+    <h1 class="text-2xl font-bold">Запись #{{ appt.id }}</h1>
+    <div>
+      {% if appt.status == 'scheduled' %}<span class="text-blue-700 bg-blue-50 px-3 py-1 rounded">Запланирована</span>
+      {% elif appt.status == 'in_progress' %}<span class="text-orange-700 bg-orange-50 px-3 py-1 rounded">В работе</span>
+      {% elif appt.status == 'completed' %}<span class="text-green-700 bg-green-50 px-3 py-1 rounded">Завершена</span>
+      {% else %}<span class="text-gray-600 bg-gray-100 px-3 py-1 rounded">Отменена</span>{% endif %}
+    </div>
+  </div>
+
+  <div class="bg-white rounded shadow p-6 space-y-2">
+    <div><span class="text-gray-500">Когда:</span>
+      {{ appt.start_datetime.strftime('%d.%m.%Y %H:%M') }} – {{ appt.end_datetime.strftime('%H:%M') }}</div>
+    <div><span class="text-gray-500">Клиент:</span>
+      <a href="/clients/{{ appt.client_id }}" class="text-blue-600 hover:underline">#{{ appt.client_id }}</a></div>
+    <div><span class="text-gray-500">Машина:</span> #{{ appt.car_id }}</div>
+    <div><span class="text-gray-500">Услуга:</span> #{{ appt.service_id }}</div>
+    <div><span class="text-gray-500">Мастер:</span> #{{ appt.master_id }}</div>
+    {% if user.role == 'admin' and appt.actual_price is not none %}
+    <div><span class="text-gray-500">Цена:</span> {{ appt.actual_price }} ₽</div>
+    {% endif %}
+    {% if appt.notes %}
+    <div class="pt-2 border-t">
+      <div class="text-gray-500 mb-1">Заметки:</div>
+      <div class="whitespace-pre-wrap">{{ appt.notes }}</div>
+    </div>
+    {% endif %}
+    {% if appt.cancel_reason %}
+    <div class="pt-2 border-t">
+      <div class="text-gray-500 mb-1">Причина отмены:</div>
+      <div>{{ appt.cancel_reason }}</div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="mt-4 flex flex-wrap gap-2">
+    {% if appt.status == 'scheduled' %}
+    <form method="post" action="/appointments/{{ appt.id }}/start">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="bg-orange-600 text-white px-4 py-2 rounded hover:bg-orange-700">Начать работу</button>
+    </form>
+    <form method="post" action="/appointments/{{ appt.id }}/cancel"
+          onsubmit="this.querySelector('[name=reason]').value = prompt('Причина отмены?') || ''; return !!this.querySelector('[name=reason]').value;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="reason" value="">
+      <button class="bg-red-100 text-red-700 px-4 py-2 rounded hover:bg-red-200">Отменить</button>
+    </form>
+    {% elif appt.status == 'in_progress' %}
+    <form method="post" action="/appointments/{{ appt.id }}/complete" class="flex items-center gap-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input name="actual_price" type="number" step="0.01" min="0" required
+             placeholder="Итоговая цена"
+             class="border rounded px-3 py-2 w-40">
+      <button class="bg-green-700 text-white px-4 py-2 rounded hover:bg-green-800">Завершить</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

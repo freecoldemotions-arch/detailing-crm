@@ -1,0 +1,8 @@
+{% if cars %}
+<option value="">— выберите машину —</option>
+{% for c in cars %}
+<option value="{{ c.id }}">{{ c.brand }} {{ c.model }}{% if c.plate_number %} ({{ c.plate_number }}){% endif %}</option>
+{% endfor %}
+{% else %}
+<option value="">— у клиента нет машин —</option>
+{% endif %}

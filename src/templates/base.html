@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}oklejka-crm{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/htmx.org@2.0.3"></script>
+  <link rel="manifest" href="/static/manifest.json">
+  <meta name="theme-color" content="#2563eb">
+  <script>
+    // HTMX: автоматически добавляет CSRF-заголовок ко всем запросам.
+    // Cookie csrf_token проставляется CSRFMiddleware на первом GET.
+    document.addEventListener("htmx:configRequest", (e) => {
+      const token = document.cookie
+        .split("; ")
+        .find((row) => row.startsWith("csrf_token="))
+        ?.split("=")[1];
+      if (token) {
+        e.detail.headers["X-CSRF-Token"] = token;
+      }
+    });
+
+    // Регистрация Service Worker (только в HTTPS / localhost).
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker
+          .register("/static/service-worker.js")
+          .catch((err) => console.warn("SW register failed:", err));
+      });
+    }
+  </script>
+</head>
+<body class="bg-gray-50 text-gray-900">
+  {% if user %}
+  <nav class="bg-white shadow px-4 py-3 flex justify-between items-center">
+    <div class="flex gap-4 items-center">
+      <a href="/" class="font-bold">oklejka-crm</a>
+      <a href="/appointments" class="hover:underline">Записи</a>
+      <a href="/clients" class="hover:underline">Клиенты</a>
+      {% if user.role == 'admin' %}
+      <a href="/services" class="hover:underline">Услуги</a>
+      <a href="/users" class="hover:underline">Пользователи</a>
+      <a href="/audit" class="hover:underline">Аудит</a>
+      {% endif %}
+    </div>
+    <form method="post" action="/logout" class="flex items-center gap-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <span>{{ user.full_name }}</span>
+      <button class="text-red-600 hover:underline">Выход</button>
+    </form>
+  </nav>
+  {% endif %}
+  <main class="container mx-auto p-4">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

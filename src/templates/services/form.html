@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{% if service %}Редактирование услуги{% else %}Новая услуга{% endif %}{% endblock %}
+{% block content %}
+<div class="max-w-2xl">
+  <h1 class="text-2xl font-bold mb-4">
+    {% if service %}Редактирование услуги{% else %}Новая услуга{% endif %}
+  </h1>
+
+  {% if error %}
+  <div class="bg-red-100 text-red-800 p-3 rounded mb-4">{{ error }}</div>
+  {% endif %}
+
+  <form method="post"
+        action="{% if service %}/services/{{ service.id }}/edit{% else %}/services{% endif %}"
+        class="bg-white rounded shadow p-6 space-y-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div>
+      <label class="block text-sm text-gray-600 mb-1">Название *</label>
+      <input name="name" required maxlength="255"
+             value="{{ service.name if service else '' }}"
+             class="w-full border rounded px-3 py-2">
+    </div>
+
+    <div class="grid grid-cols-3 gap-3">
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Цена от *</label>
+        <input name="price_from" type="number" step="0.01" min="0" required
+               value="{{ service.price_from if service else '' }}"
+               class="w-full border rounded px-3 py-2">
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Цена до *</label>
+        <input name="price_to" type="number" step="0.01" min="0" required
+               value="{{ service.price_to if service else '' }}"
+               class="w-full border rounded px-3 py-2">
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Часы</label>
+        <input name="duration_hours" type="number" step="0.1" min="0"
+               value="{{ service.duration_hours or '' if service else '' }}"
+               class="w-full border rounded px-3 py-2">
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-sm text-gray-600 mb-1">Описание</label>
+      <textarea name="description" rows="3"
+                class="w-full border rounded px-3 py-2">{{ service.description or '' if service else '' }}</textarea>
+    </div>
+
+    <div class="flex gap-2">
+      <button class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Сохранить</button>
+      <a href="/services" class="px-4 py-2 rounded hover:bg-gray-100">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

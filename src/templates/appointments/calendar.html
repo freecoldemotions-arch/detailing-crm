@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Расписание — oklejka-crm{% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-4">
+  <h1 class="text-2xl font-bold">
+    Расписание
+    {% if view == 'day' %}· {{ days[0].strftime('%d.%m.%Y') }}
+    {% else %}· {{ days[0].strftime('%d.%m') }}–{{ days[-1].strftime('%d.%m') }}
+    {% endif %}
+  </h1>
+  <div class="flex gap-2">
+    <a href="?date_str={{ prev_date }}&view={{ view }}" class="px-3 py-2 border rounded">←</a>
+    <a href="/appointments/view/calendar?view={{ view }}" class="px-3 py-2 border rounded">Сегодня</a>
+    <a href="?date_str={{ next_date }}&view={{ view }}" class="px-3 py-2 border rounded">→</a>
+    <span class="border-l mx-2"></span>
+    <a href="?date_str={{ days[0].isoformat() }}&view=day"
+       class="px-3 py-2 border rounded {% if view == 'day' %}bg-gray-800 text-white{% endif %}">День</a>
+    <a href="?date_str={{ days[0].isoformat() }}&view=week"
+       class="px-3 py-2 border rounded {% if view == 'week' %}bg-gray-800 text-white{% endif %}">Неделя</a>
+  </div>
+</div>
+
+{% for day in days %}
+<div class="mb-6">
+  {% if view == 'week' %}
+  <h2 class="text-sm text-gray-600 mb-2">{{ day.strftime('%a, %d.%m') }}</h2>
+  {% endif %}
+
+  <div class="overflow-x-auto bg-white rounded shadow">
+    <table class="border-collapse text-sm">
+      <thead>
+        <tr>
+          <th class="border-b p-2 text-left bg-gray-50 w-40">Мастер</th>
+          {% for h in hours %}
+          <th class="border-b p-2 bg-gray-50 w-24">{{ h }}:00</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in masters %}
+        <tr>
+          <td class="border-b p-2 font-semibold">{{ m.full_name }}</td>
+          {% for h in hours %}
+          <td class="border-b border-l p-1 align-top">
+            {% for a in grouped_by_day[day].get((m.id, h), []) %}
+              {% include "appointments/_card.html" %}
+            {% endfor %}
+          </td>
+          {% endfor %}
+        </tr>
+        {% else %}
+        <tr><td colspan="{{ hours|length + 1 }}" class="p-6 text-center text-gray-500">Мастеров нет</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

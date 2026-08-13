@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}{% if client %}Редактирование{% else %}Новый клиент{% endif %}{% endblock %}
+{% block content %}
+<div class="max-w-2xl">
+  <h1 class="text-2xl font-bold mb-4">
+    {% if client %}Редактирование клиента{% else %}Новый клиент{% endif %}
+  </h1>
+
+  {% if error %}
+  <div class="bg-red-100 text-red-800 p-3 rounded mb-4">{{ error }}</div>
+  {% endif %}
+
+  <form method="post"
+        action="{% if client %}/clients/{{ client.id }}/edit{% else %}/clients{% endif %}"
+        class="bg-white rounded shadow p-6 space-y-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div>
+      <label class="block text-sm text-gray-600 mb-1">ФИО *</label>
+      <input name="full_name" required minlength="2" maxlength="255"
+             value="{{ client.full_name if client else '' }}"
+             class="w-full border rounded px-3 py-2">
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Телефон *</label>
+        <input name="phone_main" required pattern="\+?\d{10,15}"
+               value="{{ client.phone_main if client else '' }}"
+               class="w-full border rounded px-3 py-2">
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Доп. телефон</label>
+        <input name="phone_extra" pattern="\+?\d{10,15}"
+               value="{{ client.phone_extra or '' if client else '' }}"
+               class="w-full border rounded px-3 py-2">
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-sm text-gray-600 mb-1">Email</label>
+      <input name="email" type="email"
+             value="{{ client.email or '' if client else '' }}"
+             class="w-full border rounded px-3 py-2">
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Источник *</label>
+        <select name="source" required class="w-full border rounded px-3 py-2">
+          {% set src = client.source if client else '' %}
+          <option value="instagram" {% if src == 'instagram' %}selected{% endif %}>Instagram</option>
+          <option value="referral" {% if src == 'referral' %}selected{% endif %}>Сарафан</option>
+          <option value="maps" {% if src == 'maps' %}selected{% endif %}>2ГИС / Карты</option>
+          <option value="website" {% if src == 'website' %}selected{% endif %}>Сайт</option>
+          <option value="walk_in" {% if src == 'walk_in' %}selected{% endif %}>С улицы</option>
+          <option value="other" {% if src == 'other' %}selected{% endif %}>Другое</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Мастер (id)</label>
+        <input name="assigned_master_id" type="number" min="1"
+               value="{{ client.assigned_master_id or '' if client else '' }}"
+               class="w-full border rounded px-3 py-2">
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-sm text-gray-600 mb-1">Заметки</label>
+      <textarea name="notes" rows="3"
+                class="w-full border rounded px-3 py-2">{{ client.notes or '' if client else '' }}</textarea>
+    </div>
+
+    <fieldset class="border rounded p-3">
+      <legend class="text-sm text-gray-600 px-1">Согласие на обработку персональных данных</legend>
+      <label class="flex items-center gap-2 mb-2">
+        <input type="checkbox" name="consent_personal_data" value="true"
+               {% if not client or client.consent_personal_data %}checked{% endif %}>
+        <span>Получено</span>
+      </label>
+      <div class="grid grid-cols-2 gap-3">
+        <input name="consent_date" type="date"
+               value="{{ client.consent_date if client and client.consent_date else '' }}"
+               class="border rounded px-3 py-2">
+        <select name="consent_source" class="border rounded px-3 py-2">
+          {% set cs = client.consent_source if client else '' %}
+          <option value="" {% if not cs %}selected{% endif %}>— способ —</option>
+          <option value="paper" {% if cs == 'paper' %}selected{% endif %}>Бумага</option>
+          <option value="digital" {% if cs == 'digital' %}selected{% endif %}>Электронно</option>
+          <option value="verbal" {% if cs == 'verbal' %}selected{% endif %}>Устно</option>
+        </select>
+      </div>
+    </fieldset>
+
+    <div class="flex gap-2">
+      <button class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+        Сохранить
+      </button>
+      <a href="/clients" class="px-4 py-2 rounded hover:bg-gray-100">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

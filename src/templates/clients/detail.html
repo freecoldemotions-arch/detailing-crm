@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ client.full_name }} — Клиент{% endblock %}
+{% block content %}
+<div class="max-w-3xl">
+  <div class="flex justify-between items-center mb-4">
+    <h1 class="text-2xl font-bold">{{ client.full_name }}</h1>
+    {% if user.role == 'admin' %}
+    <div class="flex gap-2">
+      <a href="/clients/{{ client.id }}/edit" class="bg-gray-200 px-3 py-2 rounded hover:bg-gray-300">
+        Редактировать
+      </a>
+      {% if client.is_active %}
+      <form method="post" action="/clients/{{ client.id }}/archive">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="bg-red-100 text-red-700 px-3 py-2 rounded hover:bg-red-200">
+          В архив
+        </button>
+      </form>
+      {% else %}
+      <span class="text-sm text-gray-500 px-3 py-2">В архиве</span>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="bg-white rounded shadow p-6 space-y-2">
+    <div><span class="text-gray-500">Телефон:</span> {{ client.phone_main }}</div>
+    {% if client.phone_extra %}
+    <div><span class="text-gray-500">Доп. телефон:</span> {{ client.phone_extra }}</div>
+    {% endif %}
+    {% if client.email %}
+    <div><span class="text-gray-500">Email:</span> {{ client.email }}</div>
+    {% endif %}
+    <div><span class="text-gray-500">Источник:</span> {{ client.source }}</div>
+    {% if client.assigned_master_id %}
+    <div><span class="text-gray-500">Мастер:</span> #{{ client.assigned_master_id }}</div>
+    {% endif %}
+    {% if client.notes %}
+    <div class="pt-2 border-t">
+      <div class="text-gray-500 mb-1">Заметки:</div>
+      <div class="whitespace-pre-wrap">{{ client.notes }}</div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
